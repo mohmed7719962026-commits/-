@@ -4,107 +4,161 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Man Power</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--mp-dark:#4B5563;--mp-dark-2:#374151;--mp-gold:#D4AF37;--mp-gold-dark:#B88916;--mp-red:#E63946;--mp-bg:#F8F9FA;--mp-surface:#FFFFFF;--mp-border:#E5E7EB;--mp-text:#1F2937;--mp-muted:#6B7280}
+:root{--mp-dark:#374151;--mp-dark-2:#1F2937;--mp-gold:#D4AF37;--mp-gold-dark:#B88916;--mp-gold-soft:#FFF8E1;--mp-red:#E63946;--mp-bg:#F4F6F9;--mp-surface:#FFFFFF;--mp-border:#E5E7EB;--mp-text:#1F2937;--mp-muted:#6B7280;--shadow:0 8px 26px rgba(31,41,55,.07)}
 *{box-sizing:border-box}
 html,body{direction:rtl;text-align:right;margin:0}
-body{font-family:'DroidKufi',Tahoma,Arial,sans-serif;line-height:1.8;overflow-x:hidden;background:var(--mp-bg);color:var(--mp-text);font-size:14px}
+body{font-family:'Cairo','DroidKufi',Tahoma,Arial,sans-serif;line-height:1.7;overflow-x:hidden;background:radial-gradient(1100px 380px at 100% -8%,#FFF1C9 0%,transparent 62%),var(--mp-bg);color:var(--mp-text);font-size:14px;min-height:100vh;display:flex;flex-direction:column}
+.main{flex:1}
 a{text-decoration:none;color:inherit}
-.container{width:100%;max-width:1320px;margin:0 auto;padding:0 14px}
+.container{width:100%;max-width:1320px;margin:0 auto;padding:0 16px}
 .row{display:flex;flex-wrap:wrap;margin:0 -8px}
-.row>[class*=col-]{padding:0 8px;margin-bottom:10px}
-.col-md-2{width:16.66%}.col-md-3{width:25%}.col-md-4{width:33.33%}.col-md-5{width:41.66%}.col-md-6{width:50%}.col-md-12{width:100%}
+.row>[class*=col-]{padding:0 8px;margin-bottom:12px}
+.col-md-2{width:16.66%}.col-md-3{width:25%}.col-md-4{width:33.33%}.col-md-5{width:41.66%}.col-md-6{width:50%}.col-md-9{width:75%}.col-md-12{width:100%}
 @media(max-width:900px){.row>[class*=col-]{width:100%}}
-.topbar{background:#4B5563!important;color:#fff;font-size:13px;padding:6px 0}
-.topbar .container{display:flex;justify-content:space-between;align-items:center}
-.top-email{display:flex;align-items:center;gap:6px;color:#fff;font-weight:600}
-.top-email:hover{color:var(--mp-gold)}
-.header{background:var(--mp-surface);box-shadow:0 4px 18px rgba(31,41,55,.08);position:sticky;top:0;z-index:1000}
-.header-row{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:20px}
-.logo{white-space:nowrap}
-.sitename{font-size:24px;font-weight:800;color:var(--mp-dark-2)}
-.sitename .gold{color:var(--mp-gold)}
-.navmenu{flex:1 1 auto;display:flex;justify-content:center}
-.navmenu>ul{display:flex;flex-direction:row-reverse;align-items:center;margin:0;padding:0;list-style:none;gap:10px;flex-wrap:wrap}
+
+/* ---------- الهيدر ---------- */
+.header{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--mp-border);box-shadow:0 4px 18px rgba(31,41,55,.06);position:sticky;top:0;z-index:1000}
+.header-row{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--mp-gold),var(--mp-gold-dark));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 6px 14px rgba(184,137,22,.35)}
+.sitename{font-size:22px;font-weight:800;color:var(--mp-dark-2);line-height:1.1;display:block}
+.sitename .gold{color:var(--mp-gold-dark)}
+.logo small{display:block;font-size:11px;color:var(--mp-muted);font-weight:600}
+.navmenu{flex:1 1 auto;display:flex;justify-content:flex-end}
+.navmenu>ul{display:flex;align-items:center;margin:0;padding:0;list-style:none;gap:6px;flex-wrap:wrap}
 .navmenu>ul>li{position:relative}
-.navmenu a{font-size:15px;font-weight:700;padding:18px 14px;color:var(--mp-text);position:relative;transition:all .25s ease;display:block;cursor:pointer}
-.navmenu>ul>li>a:hover,.navmenu>ul>li:hover>a{color:var(--mp-gold-dark)}
-.navmenu>ul>li>a::after{content:"";position:absolute;bottom:6px;right:50%;width:0;height:3px;background:var(--mp-gold);transition:.3s;transform:translateX(50%);border-radius:20px}
-.navmenu>ul>li>a:hover::after,.navmenu>ul>li:hover>a::after,.navmenu>ul>li>a.active::after{width:70%}
-.navmenu>ul>li>a.active{color:var(--mp-red)}
-.navmenu .dropdown>ul{display:none;list-style:none;margin:0;min-width:240px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--mp-border);box-shadow:0 14px 35px rgba(31,41,55,.14);position:absolute;top:100%;right:0;z-index:9999}
+.navmenu a{font-size:14px;font-weight:700;padding:9px 16px;color:var(--mp-text);border-radius:10px;transition:all .2s ease;display:block;cursor:pointer}
+.navmenu>ul>li>a:hover,.navmenu>ul>li:hover>a{background:var(--mp-gold-soft);color:var(--mp-gold-dark)}
+.navmenu>ul>li>a.active{background:var(--mp-dark-2);color:#fff}
+.navmenu>ul>li>a.logout{color:var(--mp-red)}
+.navmenu>ul>li>a.logout:hover{background:#fdecea;color:#c82333}
+.navmenu .dropdown>ul{display:none;list-style:none;margin:0;min-width:260px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--mp-border);box-shadow:0 16px 40px rgba(31,41,55,.16);position:absolute;top:100%;right:0;z-index:9999}
 .navmenu .dropdown:hover>ul{display:block}
-.navmenu .dropdown>ul li a{padding:6px 10px;font-size:14px;font-weight:600;border-radius:8px}
-.navmenu .dropdown>ul li a:hover{background:#FFF8E1;color:var(--mp-gold-dark)}
-.page-banner{height:60px;background:linear-gradient(135deg,#F8F9FA 0%,#FFFFFF 45%,#FFF7E0 100%);border-bottom:1px solid var(--mp-border)}
-.main-content-wrapper{padding:20px 0 40px}
-.w3layouts_header{text-align:center}
-.w3layouts_header h2{color:var(--mp-text);font-weight:800;font-size:26px;margin:6px 0;display:inline-flex;align-items:center;gap:10px}
+.navmenu .dropdown>ul li a{padding:8px 12px;font-size:13.5px;font-weight:600}
+.navmenu .dropdown>ul li a:hover{background:var(--mp-gold-soft);color:var(--mp-gold-dark)}
+.main-content-wrapper{padding:26px 0 44px}
+
+/* ---------- عناوين ---------- */
+.w3layouts_header{text-align:center;margin-bottom:6px}
+.w3layouts_header h2{color:var(--mp-text);font-weight:800;font-size:26px;margin:4px 0;display:inline-flex;align-items:center;gap:10px}
 .w3layouts_header h2::before{content:"";width:6px;height:28px;background:var(--mp-red);border-radius:3px}
 .w3layouts_header h2 span{color:var(--mp-gold-dark)}
-hr{border:0;border-top:1px solid var(--mp-border);margin:10px 0 16px}
-.card{background:#fff;border-radius:14px;border:1px solid var(--mp-border);box-shadow:0 6px 18px rgba(31,41,55,.06);margin-bottom:16px}
-.card-header{padding:16px 16px 6px;background:#fff;border-radius:14px 14px 0 0}
-.card-body{padding:16px}
-label{color:var(--mp-text);font-weight:700;display:block;margin-bottom:2px;font-size:13px}
-.form-control{display:block;width:100%;height:40px;padding:6px 12px;font:inherit;font-size:14px;color:var(--mp-text);background:#fff;border:1px solid #D1D5DB;border-radius:10px;outline:0}
-.form-control:focus{border-color:var(--mp-gold);box-shadow:0 0 0 .18rem rgba(212,175,55,.18)}
-.form-control[readonly]{background:#FAFAFA}
-textarea.form-control{height:auto;min-height:40px}
-.btn{display:inline-block;border:1px solid transparent;border-radius:8px;font:inherit;font-weight:700;padding:8px 18px;cursor:pointer;transition:.2s;font-size:14px}
-.btn-primary{background:var(--mp-gold);border-color:var(--mp-gold);color:#fff}.btn-primary:hover{background:var(--mp-gold-dark);border-color:var(--mp-gold-dark)}
+hr{border:0;border-top:1px solid var(--mp-border);margin:10px 0 18px}
+
+/* ---------- الكروت ---------- */
+.card{background:#fff;border-radius:18px;border:1px solid var(--mp-border);box-shadow:var(--shadow);margin-bottom:16px}
+.card-body{padding:18px}
+.top-cards{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+.top-cards .card{margin:0;padding:20px}
+@media(max-width:900px){.top-cards{grid-template-columns:1fr}}
+.card-title{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;margin-bottom:14px}
+.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--mp-gold-soft);font-size:18px;flex:none}
+.search-row{display:flex;gap:8px;flex-wrap:wrap}
+.search-row .form-control{flex:1 1 260px;height:50px;font-size:15px;padding-right:46px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat right 15px center}
+.search-row .btn{height:50px;padding:0 24px}
+details.adv{margin-top:14px;border-top:1px dashed var(--mp-border);padding-top:12px}
+details.adv summary{cursor:pointer;font-weight:700;color:var(--mp-gold-dark);list-style:none;display:inline-flex;align-items:center;gap:6px;user-select:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:"▸";transition:.2s}
+details.adv[open] summary::before{transform:rotate(90deg)}
+details.adv .row{margin-top:12px}
+.new-card{background:linear-gradient(135deg,#374151 0%,#1F2937 100%);color:#fff;border:0;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.new-card::after{content:"";position:absolute;left:-40px;bottom:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.35),transparent 70%)}
+.new-card .ico{background:rgba(255,255,255,.12)}
+.new-card p{margin:0 0 16px;color:#D1D5DB;font-size:13.5px}
+.new-card .btn{position:relative;z-index:1;padding:12px 18px;font-size:15px}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 2px 12px}
+.count-chip{font-weight:700;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--mp-border);border-radius:999px;padding:6px 16px;box-shadow:0 3px 10px rgba(31,41,55,.05)}
+.count-chip b{color:var(--mp-red);font-size:16px}
+
+/* ---------- الحقول ---------- */
+label{color:var(--mp-text);font-weight:700;display:block;margin-bottom:3px;font-size:13px}
+.form-control{display:block;width:100%;height:42px;padding:6px 12px;font:inherit;font-size:14px;color:var(--mp-text);background:#fff;border:1px solid #D1D5DB;border-radius:10px;outline:0;transition:border-color .15s,box-shadow .15s}
+.form-control:hover{border-color:#C4C9D2}
+.form-control:focus{border-color:var(--mp-gold);box-shadow:0 0 0 .2rem rgba(212,175,55,.2)}
+.form-control[readonly]{background:#F9FAFB}
+textarea.form-control{height:auto;min-height:42px}
+select.form-control:disabled{background:#F3F4F6;color:#9CA3AF}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;font:inherit;font-weight:700;padding:9px 18px;cursor:pointer;transition:all .2s;font-size:14px}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--mp-gold),var(--mp-gold-dark));color:#fff;box-shadow:0 6px 14px rgba(184,137,22,.25)}
+.btn-primary:hover{box-shadow:0 8px 18px rgba(184,137,22,.35)}
 .btn-danger{background:var(--mp-red);color:#fff}
-.btn-success{background:#198754;color:#fff}.btn-success:hover{background:#157347}
-.btn-secondary{background:#eef2f7;border-color:#d0d7de;color:#344054}.btn-secondary:hover{background:#e2e8f0}
-.btn-sm{padding:4px 12px;font-size:12px}
-.ui-tabs-nav{margin:0 0 12px;padding:12px;background:#fff;border:1px solid var(--mp-border);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 6px 18px rgba(31,41,55,.06);list-style:none}
-.ui-tabs-nav li a{display:block;padding:10px 16px;font-size:13px;font-weight:700;line-height:1.5;color:#374151;background:#fff;border:1px solid #E4C46A;border-radius:10px;transition:all .2s;cursor:pointer}
-.ui-tabs-nav li a:hover{background:#FFF8E1;border-color:var(--mp-gold);color:var(--mp-gold-dark)}
-.ui-tabs-nav li.active a{background:var(--mp-red);border-color:var(--mp-red);color:#fff;box-shadow:0 6px 16px rgba(230,57,70,.2)}
-.ui-tabs-panel{background:#fff;border:1px solid var(--mp-border);border-radius:14px;padding:20px 18px;box-shadow:0 6px 18px rgba(31,41,55,.06)}
-.sec-title{font-weight:800;color:var(--mp-dark-2);margin:6px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--mp-gold);display:inline-block}
-.table-responsive{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:#fff}
-table th{background:var(--mp-dark);color:#fff;text-align:center;padding:9px 8px;font-size:13px;white-space:nowrap}
-table td{text-align:center;vertical-align:middle;padding:8px;border-bottom:1px solid var(--mp-border);font-size:13px}
-table tbody tr:nth-child(even){background:#FBFBFC}
-table tbody tr:hover{background:#FFF8E1}
-td.name{text-align:right;font-weight:700}
-.badge{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#FFF4D6;border:1px solid var(--mp-gold);color:var(--mp-gold-dark);margin-left:4px}
-.badge.red{background:#fdecea;border-color:var(--mp-red);color:#c82333}
-.alert{padding:10px 14px;border-radius:10px;background:#fff4d6;border:1px solid var(--mp-gold);color:#7a5c0b;margin-bottom:12px;font-weight:600}
-.pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
-.pager button{min-width:38px}
-.emp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btn-success{background:#198754;color:#fff;box-shadow:0 6px 14px rgba(25,135,84,.22)}.btn-success:hover{background:#157347}
+.btn-secondary{background:#fff;border-color:#D0D7DE;color:#344054}.btn-secondary:hover{background:#F3F4F6}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ---------- تبويبات الموظف ---------- */
+.emp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:14px 18px;background:#fff;border:1px solid var(--mp-border);border-radius:16px;box-shadow:var(--shadow)}
 .emp-head h3{margin:0;font-size:20px;font-weight:800}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:#fff;border:1px solid var(--mp-border);border-bottom:3px solid var(--mp-gold);border-radius:14px;padding:14px 16px;box-shadow:0 6px 18px rgba(31,41,55,.06)}
-.stat b{display:block;font-size:26px;color:var(--mp-red);line-height:1.2}
+.ui-tabs-nav{margin:0 0 14px;padding:8px;background:#fff;border:1px solid var(--mp-border);border-radius:16px;display:flex;flex-wrap:wrap;gap:6px;box-shadow:var(--shadow);list-style:none}
+.ui-tabs-nav li a{display:block;padding:9px 16px;font-size:13px;font-weight:700;line-height:1.5;color:#374151;background:transparent;border:1px solid transparent;border-radius:10px;transition:all .2s;cursor:pointer}
+.ui-tabs-nav li a:hover{background:var(--mp-gold-soft);color:var(--mp-gold-dark)}
+.ui-tabs-nav li.active a{background:var(--mp-dark-2);color:#fff;box-shadow:0 6px 16px rgba(31,41,55,.22)}
+.ui-tabs-panel{background:#fff;border:1px solid var(--mp-border);border-radius:18px;padding:22px 20px;box-shadow:var(--shadow)}
+.sec-title{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--mp-dark-2);margin:20px 0 14px;padding:8px 14px;background:linear-gradient(270deg,#FFF6D8,#fff);border-right:4px solid var(--mp-gold);border-radius:10px;font-size:15px}
+.ui-tabs-panel>.sec-title:first-child,.card-body>.sec-title:first-child{margin-top:0}
+
+/* ---------- الجداول ---------- */
+.table-responsive{overflow-x:auto}
+.table-card{background:#fff;border:1px solid var(--mp-border);border-radius:16px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:#fff}
+table th{background:linear-gradient(180deg,#4B5563,#374151);color:#fff;text-align:center;padding:11px 10px;font-size:13px;white-space:nowrap}
+table td{text-align:center;vertical-align:middle;padding:10px;border-bottom:1px solid #F0F1F4;font-size:13px}
+table tbody tr:nth-child(even){background:#FAFAFB}
+table tbody tr:hover{background:var(--mp-gold-soft)}
+td.name{text-align:right;font-weight:700}
+.badge{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#FFF4D6;border:1px solid var(--mp-gold);color:var(--mp-gold-dark);margin-right:4px}
+.badge.red{background:#fdecea;border-color:var(--mp-red);color:#c82333}
+.pill{display:inline-block;padding:2px 11px;border-radius:20px;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;font-size:12px;font-weight:700}
+.pill.off{background:#F3F4F6;color:#4B5563;border-color:#E5E7EB}
+.alert{padding:11px 16px;border-radius:12px;background:#fff4d6;border:1px solid var(--mp-gold);color:#7a5c0b;margin-bottom:14px;font-weight:600}
+.pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.pager button{min-width:38px}
+
+/* ---------- الإحصائيات ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.stat{position:relative;overflow:hidden;background:#fff;border:1px solid var(--mp-border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow)}
+.stat::before{content:"";position:absolute;top:0;bottom:0;right:0;width:5px;background:linear-gradient(var(--mp-gold),var(--mp-red))}
+.stat b{display:block;font-size:30px;color:var(--mp-dark-2);line-height:1.2}
 .stat span{color:var(--mp-muted);font-weight:700;font-size:13px}
-.bar{height:8px;background:#F3F4F6;border-radius:6px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--mp-gold)}
+.bar{height:8px;background:#F3F4F6;border-radius:6px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mp-gold),var(--mp-gold-dark))}
+
 .footer{background:#fff;border-top:1px solid var(--mp-border);padding:16px 0;text-align:center;color:var(--mp-muted);font-size:13px}
 .hidden{display:none!important}
 .Error{border:2px solid red!important;background-color:#ffe6e6!important}
 .req{color:#CC0000}
-.tab-disabled a{background:#F3F4F6!important;border-color:#E5E7EB!important;color:#9CA3AF!important;cursor:not-allowed!important;box-shadow:none!important}
-.chk{display:flex;align-items:center;gap:8px;height:40px}.chk input{width:22px;height:22px}
-.radios{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:8px 4px}.radios label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer}.radios input{width:18px;height:18px}
-.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.tab-disabled a{background:#F3F4F6!important;color:#9CA3AF!important;cursor:not-allowed!important;box-shadow:none!important}
+.chk{display:flex;align-items:center;gap:8px;height:42px}.chk input{width:22px;height:22px;accent-color:var(--mp-gold-dark)}
+.radios{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:8px 4px}.radios label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer}.radios input{width:18px;height:18px;accent-color:var(--mp-gold-dark)}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px;padding-top:16px;border-top:1px dashed var(--mp-border)}
 .sub-card{border:1px dashed #E4C46A;border-radius:12px;padding:12px;margin:8px 0 14px;background:#FFFDF5}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#198754;color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
 .toast.err{background:var(--mp-red)}
 .err-msg{color:#c82333;font-size:12px;font-weight:600}
-select.form-control:disabled{background:#F3F4F6;color:#9CA3AF}
 
+/* ---------- تسجيل الدخول ---------- */
+.auth-ov{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 400px at 100% 0,#FFF1C9 0%,transparent 60%),#F4F6F9}
+.auth-box{background:#fff;border:1px solid var(--mp-border);border-radius:20px;padding:30px 28px;width:360px;max-width:92vw;box-shadow:0 20px 50px rgba(31,41,55,.12);text-align:center}
+.auth-box .logo-mark{width:56px;height:56px;font-size:19px;margin:0 auto 12px;border-radius:16px}
+.auth-box h3{margin:0 0 4px;font-size:22px;font-weight:800}
+.auth-box h3 span{color:var(--mp-gold-dark)}
+.auth-box p{margin:0 0 18px;color:var(--mp-muted);font-size:13px}
+.auth-box .form-control{margin-bottom:10px;height:46px}
+.auth-box .btn{width:100%;height:46px}
 </style>
 </head>
 <body>
 <header id="header" class="header">
-  <div class="topbar"><div class="container"><div></div><a class="top-email" href="mailto:info@example.com">&#9993; <span>info@example.com</span></a></div></div>
-  <div class="branding"><div class="container header-row">
-    <a href="#" class="logo" onclick="go('form');return false"><span class="sitename">Man <span class="gold">Power</span></span></a>
+  <div class="container header-row">
+    <a href="#" class="logo" onclick="go('form');return false"><span class="logo-mark">MP</span><span><span class="sitename">Man <span class="gold">Power</span></span><small>مستشفى سوهاج العام</small></span></a>
     <nav id="navmenu" class="navmenu"><ul>
-      <li><a onclick="window.__LOGOUT()"><span>خروج</span></a></li>
+      <li><a id="n-form" class="active" onclick="go('form')"><span>الموظفون</span></a></li>
       <li><a id="n-dash" onclick="go('dash')"><span>Dashboard</span></a></li>
       <li class="dropdown"><a><span>تقارير ▾</span></a><ul>
         <li><a onclick="report('status')">التوزيع طبقا لحالة الموظف</a></li>
@@ -114,41 +168,46 @@ select.form-control:disabled{background:#F3F4F6;color:#9CA3AF}
         <li><a onclick="report('grade')">التوزيع طبقا للدرجة الوظيفية</a></li>
         <li><a onclick="report('workplace')">التوزيع طبقا لمكان العمل بالمنشأة</a></li>
       </ul></li>
-      <li><a id="n-new" onclick="newEmp()"><span>+ موظف جديد</span></a></li>
-      <li><a id="n-form" class="active" onclick="go('form')"><span>بحث / تسجيل بيانات الموظفين</span></a></li>
+      <li><a class="logout" onclick="window.__LOGOUT()"><span>خروج</span></a></li>
     </ul></nav>
-  </div></div>
+  </div>
 </header>
-<div class="page-banner"></div>
 <main class="main"><div class="main-content-wrapper"><div class="services"><div class="container">
 
 <div id="v-form">
-  <div class="w3layouts_header"><h2>تسجيل بيانات <span>الموظفين</span></h2><hr></div>
-  <div class="card"><div class="card-header">
-    <div class="row">
-      <div class="col-md-2"><label>المحافظة <span style="color:#CC0000">*</span></label><select class="form-control" id="f-gov"></select></div>
-      <div class="col-md-5"><label>الإدارة</label><select class="form-control" id="f-admin"></select></div>
-      <div class="col-md-5"><label>وحدة / مستشفى</label><select class="form-control" id="f-fac"></select></div>
+  <div id="top">
+    <div class="w3layouts_header"><h2>بيانات <span>الموظفين</span></h2><hr></div>
+    <div class="top-cards">
+      <section class="card search-card">
+        <div class="card-title"><span class="ico">🔍</span>البحث عن موظف</div>
+        <div class="search-row">
+          <input class="form-control" id="q" placeholder="اكتب الرقم القومي أو جزء من الاسم أو رقم التليفون" autocomplete="off">
+          <button class="btn btn-primary" onclick="applyF()">بحث</button>
+          <button class="btn btn-secondary" onclick="clearF()">مسح</button>
+        </div>
+        <details class="adv"><summary>فلاتر إضافية</summary>
+          <div class="row">
+            <div class="col-md-4"><label>حالة الموظف</label><select class="form-control" id="f-status" onchange="applyF()"></select></div>
+            <div class="col-md-4"><label>المجموعة الوظيفية</label><select class="form-control" id="f-group" onchange="applyF()"></select></div>
+            <div class="col-md-4"><label>مكان العمل بالمنشأة</label><select class="form-control" id="f-wp" onchange="applyF()"></select></div>
+          </div>
+        </details>
+      </section>
+      <section class="card new-card">
+        <div>
+          <div class="card-title"><span class="ico">➕</span>تسجيل موظف جديد</div>
+          <p>سجّل البيانات الأساسية للموظف أولاً ثم أكمل باقي بياناته.</p>
+        </div>
+        <button class="btn btn-primary" onclick="newEmp()">+ تسجيل موظف جديد</button>
+      </section>
     </div>
-    <div class="row">
-      <div class="col-md-2"><label>حالة الموظف</label><select class="form-control" id="f-status"></select></div>
-      <div class="col-md-3"><label>المجموعة الوظيفية</label><select class="form-control" id="f-group"></select></div>
-      <div class="col-md-4"><label>مكان العمل بالمنشأة</label><select class="form-control" id="f-wp"></select></div>
-      <div class="col-md-3"><label>مصدر البيانات</label><select class="form-control" id="f-src"><option value="">..الكل..</option><option value="1">الشيت الأول (SearchResult)</option><option value="2">الشيت الثاني (SearchResult 1)</option><option value="3">نموذج تحديث البيانات</option></select></div>
-    </div>
-    <div class="row">
-      <div class="col-md-6"><label>الرقم القومي / الاسم / التليفون</label><input class="form-control" id="q" placeholder="اكتب الرقم القومي أو جزء من الاسم أو رقم التليفون" autocomplete="off"></div>
-      <div class="col-md-6" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="applyF()">بحث</button>
-        <button class="btn btn-secondary" onclick="clearF()">مسح</button>
-        <button class="btn btn-danger" onclick="newEmp()">+ تسجيل موظف جديد</button>
-        <button class="btn btn-success" onclick="exportCSV()">تصدير النتائج (Excel/CSV)</button>
-      </div>
-    </div>
-  </div></div>
+  </div>
   <div id="list">
-    <div style="margin:4px 4px 10px;font-weight:700">عدد النتائج: <span id="cnt" style="color:var(--mp-red)"></span> موظف <span style="color:var(--mp-muted);font-weight:600">(بدون تكرار - الرقم القومي فريد)</span></div>
-    <div class="table-responsive"><table><thead><tr><th>م</th><th>الرقم القومي</th><th>اسم الموظف</th><th>المسمى الوظيفي</th><th>التخصص</th><th>حالة الموظف</th><th>التليفون</th><th>المصدر</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="results-head">
+      <div class="count-chip">عدد النتائج: <b id="cnt"></b> موظف</div>
+      <button class="btn btn-success" onclick="exportXLSX()">⬇ تنزيل النتائج Excel</button>
+    </div>
+    <div class="table-responsive table-card"><table><thead><tr><th>م</th><th>الرقم القومي</th><th>اسم الموظف</th><th>المسمى الوظيفي</th><th>التخصص</th><th>حالة الموظف</th><th>التليفون</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="pager" id="pager"></div>
   </div>
   <div id="emp" class="hidden"></div>
@@ -166,7 +225,7 @@ select.form-control:disabled{background:#F3F4F6;color:#9CA3AF}
 </div>
 
 </div></div></div></main>
-<footer class="footer"><div class="container">Man Power &mdash; مستشفى سوهاج العام &mdash; بيانات القوى البشرية (دمج ثلاث شيتات بالرقم القومي)</div></footer>
+<footer class="footer"><div class="container">Man Power &mdash; مستشفى سوهاج العام &mdash; بيانات القوى البشرية</div></footer>
 
 <script id="dataset" type="application/json">
 {"keys": ["nid", "name", "gender", "birth", "phone", "phone_rec", "email", "resGov", "address", "fileNo", "insNo", "disabled", "capacity", "status", "hireDate", "receiptDate", "seniority", "endDate", "sector", "gov", "admin", "facility", "workplace", "jobGroup", "jobType", "title", "gradeAffil", "grade", "gradeDate", "qualLevel", "qual", "qualYear", "qualSource", "specialty", "baseSector", "baseGov", "baseAdmin", "baseFacility", "updName", "updTitle", "updSpec", "updDegree", "updDegSource", "updDegYear", "updCount", "updTime", "src", "note"]}
@@ -198,23 +257,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function uniq(k){const m={};R.forEach(r=>{const v=g(r,k);if(v)m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function fillSel(id,k,all){const o=uniq(k);$(id).innerHTML=(all?'<option value="">..الكل..</option>':'')+o.map(([v,c])=>`<option value="${esc(v)}">${esc(v)} (${c})</option>`).join('')}
 function fixedSel(id,k){const v=uniq(k)[0];$(id).innerHTML=`<option value="">..الكل..</option>`+(v?`<option value="${esc(v[0])}">${esc(v[0])}</option>`:'')}
-fixedSel('f-gov','gov');fixedSel('f-admin','admin');fixedSel('f-fac','facility');
 fillSel('f-status','status',1);fillSel('f-group','jobGroup',1);fillSel('f-wp','workplace',1);
 const norm=s=>String(s).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim();
 const IDX=R.map(r=>norm(g(r,'name')+' '+g(r,'updName'))+' '+g(r,'nid')+' '+g(r,'phone')+' '+g(r,'phone_rec'));
 function applyF(){
-  const q=norm($('q').value),gov=$('f-gov').value,ad=$('f-admin').value,fac=$('f-fac').value,st=$('f-status').value,gr=$('f-group').value,wp=$('f-wp').value,src=$('f-src').value;
-  cur=R.filter((r,i)=>(!q||IDX[i].includes(q))&&(!gov||g(r,'gov')===gov)&&(!ad||g(r,'admin')===ad)&&(!fac||g(r,'facility')===fac)&&(!st||g(r,'status')===st)&&(!gr||g(r,'jobGroup')===gr)&&(!wp||g(r,'workplace')===wp)&&(!src||g(r,'src').includes(src)));
+  const q=norm($('q').value),st=$('f-status').value,gr=$('f-group').value,wp=$('f-wp').value;
+  cur=R.filter((r,i)=>(!q||IDX[i].includes(q))&&(!st||g(r,'status')===st)&&(!gr||g(r,'jobGroup')===gr)&&(!wp||g(r,'workplace')===wp));
   page=1;render();
 }
-function clearF(){['q','f-gov','f-admin','f-fac','f-status','f-group','f-wp','f-src'].forEach(i=>$(i).value='');applyF()}
+function clearF(){['q','f-status','f-group','f-wp'].forEach(i=>$(i).value='');applyF()}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')applyF()});
-function srcBadges(s){return s.split('').map(x=>`<span class="badge">${x==='3'?'تحديث':x==='N'?'مسجل جديد':'شيت '+x}</span>`).join('')}
 function render(){
   $('cnt').textContent=cur.length;
   const tot=Math.max(1,Math.ceil(cur.length/PER));if(page>tot)page=tot;
   const s=(page-1)*PER,part=cur.slice(s,s+PER);
-  $('tb').innerHTML=part.map((r,i)=>`<tr><td>${s+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${esc(g(r,'status'))}</td><td>${esc(g(r,'phone'))}</td><td>${srcBadges(g(r,'src'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp('${esc(g(r,'nid'))}')">عرض البيانات</button></td></tr>`).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
+  $('tb').innerHTML=part.map((r,i)=>{const st=g(r,'status');return `<tr><td>${s+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp('${esc(g(r,'nid'))}')">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="8">لا توجد نتائج</td></tr>';
   let h='';const b=(n,l,d)=>`<button class="btn ${n===page?'btn-primary':'btn-secondary'} btn-sm" ${d?'disabled':''} onclick="page=${n};render()">${l}</button>`;
   h+=b(Math.max(1,page-1),'السابق',page===1);
   const a=Math.max(1,page-3),z=Math.min(tot,page+3);
@@ -282,16 +339,16 @@ basic:{title:'البيانات الأساسية',secs:[
   {k:'qualYear',l:'سنة المؤهل',t:'text',req:1,col:3,ph:'ادخل سنة مثال:2014',max:4},
   {k:'qualGrade',l:'التقدير',t:'select',opts:'grade2',col:3},
   {k:'qualSrc',l:'مصدر المؤهل',t:'select',opts:'qsrc',col:3},
-  {k:'qualFrom',l:'جهة الحصول عليه',t:'list',opts:'inst',col:3},
+  {k:'qualFrom',l:'جهة الحصول عليه',t:'list',opts:'inst',col:3,srcKey:'qualSrc'},
   {k:'term',l:'دور المؤهل',t:'select',opts:'term',col:3},
   {k:'termDate',l:'تاريخ إعتماد الكلية',t:'date',col:3},
-  {k:'specialty',l:'التخصص',t:'select',opts:'spec',req:1,col:6},
+  {k:'specialty',l:'التخصص',t:'list',opts:'spec',req:1,col:6,ph:'يُملأ تلقائياً من المؤهل الحالي ويمكن تعديله'},
   {k:'kader',l:'الكادر',t:'select',opts:KADER,col:3}]]]},
 degrees:{title:'الدرجات العلمية',cols:['sci','spec','src','from','year','thesis'],fields:[
   {k:'sci',l:'الدرجة العلمية',t:'select',opts:'sci',req:1,col:3},
   {k:'spec',l:'التخصص',t:'select',opts:'spec',req:1,col:5},
   {k:'src',l:'مصدر المؤهل',t:'select',opts:'qsrc',col:4},
-  {k:'from',l:'جهة الحصول عليه',t:'list',opts:'inst',col:6},
+  {k:'from',l:'جهة الحصول عليه',t:'list',opts:'inst',col:6,srcKey:'src'},
   {k:'year',l:'سنة الحصول عليها',t:'text',req:1,col:3,ph:'ادخل سنة مثال:2014',max:4},
   {k:'thesis',l:'عنوان الرسالة',t:'text',col:12}]},
 secTotal:{title:'الإنتداب الكلى / الإعارة',cols:['type','oGov','oFac','gov','fac','from','to','no','dt','back','period','cut'],fields:[
@@ -339,7 +396,7 @@ secPart:{title:'الإنتداب الجزئى / تكليف الأعمال / ال
   {k:'no',l:'رقم القرار',t:'text',col:3},{k:'back',l:'تاريخ العودة',t:'date',col:3},
   {k:'period',l:'المدة',t:'text',col:3,auto:1},{k:'notes',l:'ملاحظات',t:'textarea',col:9}]}
 };
-const TABS=[['basic','البيانات الأساسية'],['degrees','الدرجات العلمية'],['secTotal','الإنتداب الكلى / الإعارة'],['fellow','الزمالة / النيابة'],['leaves','الاجازات'],['secPart','الإنتداب الجزئى / تكليف الأعمال / المأموريات'],['view_place','مكان العمل والمصدر'],['view_upd','بيانات تحديث القوى البشرية']];
+const TABS=[['basic','البيانات الأساسية'],['degrees','الدرجات العلمية'],['secTotal','الإنتداب الكلى / الإعارة'],['fellow','الزمالة / النيابة'],['leaves','الاجازات'],['secPart','الإنتداب الجزئى / تكليف الأعمال / المأموريات'],['view_place','مكان العمل'],['view_upd','بيانات تحديث القوى البشرية']];
 
 /* ===== حالة الموظف تستلزم تسجيل بيانات (إجازة / نيابة / زمالة / انتداب) ===== */
 const SX_KIND=s=>s==='أجازة'?{k:'leaves',n:'الإجازة'}:s==='نيابة'?{k:'fellow',n:'النيابة',type:'نيابة'}:s==='زمالة'?{k:'fellow',n:'الزمالة',type:'زمالة'}:s==='زمالة/نيابة الى وزارات اخرى'?{k:'fellow',n:'الزمالة/النيابة'}:/^منتدب/.test(s||'')?{k:'secTotal',n:'الإنتداب/الإعارة'}:null;
@@ -379,7 +436,7 @@ function fieldHtml(f,v,i){
   const cls=`col-md-${f.col||3}`;const lab=`<label>${esc(f.l)}${f.req?' <span class="req">*</span>':''}</label>`;
   let c='';
   if(f.t==='select')c=`<select class="form-control" data-f="${f.k}" data-t="select">${optsHtml(f.dep?[]:OPT(f.opts),v||f.def)}</select>`;
-  else if(f.t==='list')c=`<input class="form-control" data-f="${f.k}" list="dl-${f.k}-${i}" autocomplete="off" value="${esc(v||'')}" placeholder="..اختر أو اكتب.."><datalist id="dl-${f.k}-${i}">${(f.opts?OPT(f.opts):[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+  else if(f.t==='list')c=`<input class="form-control" data-f="${f.k}" list="dl-${f.k}-${i}" autocomplete="off" value="${esc(v||'')}" placeholder="${esc(f.ph||'..اختر أو اكتب..')}"><datalist id="dl-${f.k}-${i}">${(f.opts?OPT(f.opts):[]).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
   else if(f.t==='textarea')c=`<textarea class="form-control" data-f="${f.k}" rows="2">${esc(v||'')}</textarea>`;
   else if(f.t==='check')return `<div class="${cls}"><div class="chk"><input type="checkbox" data-f="${f.k}" ${v?'checked':''}><label style="margin:0">${esc(f.l)}</label></div></div>`;
   else if(f.t==='radio')return `<div class="${cls}">${lab}<div class="radios">${f.opts.map(o=>`<label><input type="radio" name="r-${f.k}-${i}" data-f="${f.k}" value="${esc(o)}" ${(v||f.def)===o?'checked':''}>${esc(o)}</label>`).join('')}</div></div>`;
@@ -405,6 +462,34 @@ function placeOpts(fields,root){
       if(e.tagName==='SELECT')e.innerHTML=optsHtml(list,e.value);
       else{const dl=root.querySelector('#'+e.getAttribute('list'));if(dl)dl.innerHTML=list.map(o=>`<option value="${esc(o)}">`).join('')}}
   });
+  instDeps(fields,root);
+}
+/* ===== جهة الحصول على المؤهل/الدرجة حسب مصدر المؤهل ===== */
+const G_RX={'القاهرة':/القاهر|عين شمس|عبن شمي|عين شمش|القصر العيني|قصر العيني|حلوان|cairo|azhar/i,'الاسكندريه':/اسكندريه|فاروس/,'بورسعيد':/بور سعيد|بورسعيد/,'السويس':/جامعه السويس/,'الاسماعيليه':/قناه السويس|اسماعيليه/,'دمياط':/دمياط/,'الدقهليه':/المنصوره/,'الشرقيه':/الزقازيق/,'القليوبيه':/بنها/,'كفر الشيخ':/كفر الشيخ/,'الغربيه':/طنطا|الغربيه/,'المنوفيه':/المنوفيه|شبين/,'البحيره':/دمنهور|البحيره/,'الجيزه':/اكتوبر|الاهرام|الجيزه|مصر للعلوم/,'بني سويف':/بني سويف|النهضه/,'الفيوم':/الفيوم/,'المنيا':/المنيا|دراي/,'اسيوط':/اسيوط|اسبوط/,'سوهاج':/سوهاج|سوعاج/,'قنا':/قنا(?!ه)|جنوب الوادي/,'اسوان':/اسوان/,'مطروح':/مطروح/,'الوادي الجديد':/الوادي الجديد/,'البحر الاحمر':/البحر الاحمر/,'شمال سيناء':/العريش|سيناء/,'جنوب سيناء':/جنوب سيناء/,'الاقصر':/الاقصر/};
+const G_ALT={'جامعات اهليه':/اهليه/,'جامعات خاصه':/اكتوبر|حديثه|روسيه|مصر الدوليه|مصر للعلوم|هليوبوليس|المستقبل|الاهرام|فاروس|النهضه|سيناء|دراي|خاصه/,'جامعات اجنبيه':/اجنبيه|خارجيه|الامريكي/};
+const G_GEN=/الزمال|البورد|المجلس|المحلس|اللجنه العليا|الجنه العليا|اكاديميه|الاتحاد الدولي|وزاره الصحه|الامانه العامه/;
+function instFor(srcVal){
+  const all=[...new Set(L.inst)].filter(x=>!/^[\d.\s]+$/.test(x)&&!/^(لا يوجد|لم تنتهي بعد)/.test(x));
+  if(!srcVal)return all;
+  const key=norm(srcVal);const rx=G_ALT[key]||G_RX[key];
+  if(!rx)return all;
+  const hit=all.filter(x=>{const n=norm(x);return rx.test(n)&&!(key==='القاهره'&&/ازهر/.test(n)&&/اسيوط|اسبوط|دمياط/.test(n))});
+  if(!hit.length)return all;
+  const gen=all.filter(x=>G_GEN.test(norm(x))&&!hit.includes(x));
+  return hit.concat(gen);
+}
+function instDeps(fields,root){
+  fields.forEach(f=>{if(!f.srcKey)return;
+    const e=root.querySelector(`[data-f="${f.k}"]`),s=root.querySelector(`[data-f="${f.srcKey}"]`);if(!e)return;
+    const sv=s?s.value:'';
+    const dl=root.querySelector('#'+e.getAttribute('list'));if(dl)dl.innerHTML=instFor(sv).map(o=>`<option value="${esc(o)}">`).join('');
+    e.placeholder=sv?'..اختر من جهات «'+sv+'» أو اكتب..':'..اختر مصدر المؤهل أولاً أو اكتب..';
+  });
+}
+/* ===== التخصص يُملأ من المؤهل الحالي ===== */
+function autoSpec(){
+  const q=val('qual'),sp=F('specialty');if(!sp)return;
+  if(!sp.value||sp.value===sp.dataset.autoVal){sp.value=q;sp.dataset.autoVal=q;sp.classList.remove('Error')}
 }
 function mask(e){let v=e.value.replace(/[^\d]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'-'+v.slice(2,4)+'-'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'-'+v.slice(2);e.value=v}
 function bindForm(root,fields,afterChange){
@@ -433,9 +518,9 @@ function checkReq(fields,vals){let ok=true,first=null;
 /* ---------- employee screen ---------- */
 let curRow=null,curTab=0,editNid=null,EDITING=null;
 const recs=(n,t)=>((STORE.rec[n]||{})[t])||[];
-function newEmp(){curRow=null;editNid=null;curTab=0;go('form');$('list').classList.add('hidden');$('emp').classList.remove('hidden');drawEmp();window.scrollTo({top:0,behavior:'smooth'})}
-function openEmp(n){curRow=R.find(r=>g(r,'nid')===n);editNid=n;curTab=0;go('form');$('list').classList.add('hidden');$('emp').classList.remove('hidden');drawEmp();window.scrollTo({top:0,behavior:'smooth'})}
-function closeEmp(){$('emp').classList.add('hidden');$('list').classList.remove('hidden');applyF()}
+function newEmp(){curRow=null;editNid=null;curTab=0;go('form');$('top').classList.add('hidden');$('list').classList.add('hidden');$('emp').classList.remove('hidden');drawEmp();window.scrollTo({top:0,behavior:'smooth'})}
+function openEmp(n){curRow=R.find(r=>g(r,'nid')===n);editNid=n;curTab=0;go('form');$('top').classList.add('hidden');$('list').classList.add('hidden');$('emp').classList.remove('hidden');drawEmp();window.scrollTo({top:0,behavior:'smooth'})}
+function closeEmp(){$('emp').classList.add('hidden');$('top').classList.remove('hidden');$('list').classList.remove('hidden');applyF()}
 function fld(l,v){return `<div class="col-md-3"><label>${esc(l)}</label><input class="form-control" readonly value="${esc(v)}" title="${esc(v)}"></div>`}
 function basicVals(){
   const v={};if(curRow){for(const k in MAP)v[k]=g(curRow,MAP[k]);v.special=g(curRow,'disabled').trim()==='نعم'?1:'';v.sex=v.sex==='أنثى'?'انثي':v.sex;v.receiptHire=g(curRow,'hireDate')===''?'':v.receiptHire;
@@ -444,7 +529,7 @@ function basicVals(){
   return v}
 function drawEmp(){
   const r=curRow;const isNew=!r;
-  let h=`<div class="emp-head"><h3>${isNew?'تسجيل موظف جديد':esc(g(r,'name'))+' <span style="color:var(--mp-muted);font-size:14px;font-weight:600">'+esc(g(r,'nid'))+'</span> '+srcBadges(g(r,'src'))}</h3><button class="btn btn-secondary" onclick="closeEmp()">رجوع للقائمة ←</button></div>`;
+  let h=`<div class="emp-head"><h3>${isNew?'تسجيل موظف جديد':esc(g(r,'name'))+' <span style="color:var(--mp-muted);font-size:14px;font-weight:600">'+esc(g(r,'nid'))+'</span>'}</h3><button class="btn btn-secondary" onclick="closeEmp()">رجوع للقائمة ←</button></div>`;
   if(r&&g(r,'note'))h+=`<div class="alert">⚠ ${esc(g(r,'note'))}</div>`;
   h+='<div class="ui-tabs"><ul class="ui-tabs-nav">'+TABS.map((t,i)=>`<li class="${i===curTab?'active':''}${isNew&&i>0?' tab-disabled':''}"><a onclick="selTab(${i})">${t[1]}</a></li>`).join('')+'</ul><div class="ui-tabs-panel" id="panel"></div></div>';
   $('emp').innerHTML=h;drawPanel();
@@ -454,19 +539,19 @@ function drawPanel(){
   const [k]=TABS[curTab];const p=$('panel');
   if(k==='basic'){const secs=FORMS.basic.secs;const fields=secs.flatMap(s=>s[1]);const v=basicVals();
     p.innerHTML=(curRow?'':'<div class="alert">برجاء الضغط على زر حفظ بعد إدخال البيانات الأساسية لاستكمال باقي بيانات الموظف</div>')+secs.map(s=>`<div class="sec-title">${s[0]}</div>${renderFields(s[1],v,'b')}`).join('')+`<div id="sx"></div><div class="form-actions"><button class="btn btn-primary" onclick="saveBasic()">${curRow?'حفظ التعديلات':'حفظ البيانات الأساسية'}</button></div>`;
-    CTX={root:p,fields};bindForm(p,fields.concat(SX_ALL),e=>{if(e.dataset.f==='sex')syncForces();if(e.dataset.f==='status')drawSx()});
+    CTX={root:p,fields};bindForm(p,fields.concat(SX_ALL),e=>{if(e.dataset.f==='sex')syncForces();if(e.dataset.f==='status')drawSx();if(e.dataset.f==='qual')autoSpec()});
     fields.forEach(f=>{if(f.dep&&v[f.k]){}});
     refreshDeps(p,fields);fields.forEach(f=>{if(f.dep){const e=F(f.k);if(v[f.k]){e.innerHTML=optsHtml(depOptions(f),v[f.k]);e.disabled=false}}});
-    if(curRow&&!F('nid').readOnly)F('nid').readOnly=true;syncForces();drawSx();return}
+    if(curRow&&!F('nid').readOnly)F('nid').readOnly=true;syncForces();drawSx();instDeps(fields,p);return}
   if(FORMS[k]){const fm=FORMS[k];const n=g(curRow,'nid');
-    p.innerHTML=`<div class="alert" style="background:#F8F9FA;border-color:#E5E7EB;color:#374151">${esc(g(curRow,'name'))} — ${esc(n)}</div><div id="fm">${renderFields(fm.fields,EDITING&&EDITING.t===k?EDITING.v:{},'f')}</div><div class="form-actions"><button class="btn btn-primary" onclick="saveRec('${k}')">${EDITING&&EDITING.t===k?'حفظ التعديل':'حفظ'}</button><button class="btn btn-secondary" onclick="EDITING=null;drawPanel()">جديد / إلغاء</button><button class="btn btn-success" onclick="exportRecs('${k}')">تصدير Excel</button></div><div id="grid"></div>`;
+    p.innerHTML=`<div class="alert" style="background:#F8F9FA;border-color:#E5E7EB;color:#374151">${esc(g(curRow,'name'))} — ${esc(n)}</div><div id="fm">${renderFields(fm.fields,EDITING&&EDITING.t===k?EDITING.v:(k==='degrees'?{spec:g(curRow,'specialty')||g(curRow,'qual')}:{}),'f')}</div><div class="form-actions"><button class="btn btn-primary" onclick="saveRec('${k}')">${EDITING&&EDITING.t===k?'حفظ التعديل':'حفظ'}</button><button class="btn btn-secondary" onclick="EDITING=null;drawPanel()">جديد / إلغاء</button><button class="btn btn-success" onclick="exportRecs('${k}')">تصدير Excel</button></div><div id="grid"></div>`;
     const fields=fm.fields.filter(f=>f.k);CTX={root:p,fields};bindForm(p,fields,e=>{if(e.dataset.f==='cut')toggleCut()});
     refreshDeps(p,fields);placeOpts(fields,p);
     if(EDITING&&EDITING.t===k){fields.forEach(f=>{if(f.dep){const e=F(f.k);e.innerHTML=optsHtml(depOptions(f),EDITING.v[f.k]);e.disabled=false}});fields.forEach(f=>{if(EDITING.v[f.k]!==undefined&&f.t!=='radio'&&f.t!=='check')setVal(f.k,EDITING.v[f.k])})}
     toggleCut();autoCalc(fields);drawGrid(k);return}
   const r=curRow;
-  if(k==='view_place'){p.innerHTML=[['مكان العمل الحالي',[['القطاع','sector'],['المحافظة','gov'],['الإدارة','admin'],['المنشأة','facility'],['مكان العمل بالمنشأة','workplace']]],['بيانات مكان العمل الأصلي',[['القطاع','baseSector'],['المحافظة','baseGov'],['الإدارة','baseAdmin'],['المنشأة','baseFacility']]]].map(([t,fs])=>`<div class="sec-title">${t}</div><div class="row">${fs.map(([l,kk])=>fld(l,g(r,kk))).join('')}</div>`).join('')+`<div class="sec-title">الشيتات التي ظهر فيها هذا الرقم القومي</div><div class="row">`+[['1','SearchResult_20261205.xlsx'],['2','SearchResult_20261205 (1).xlsx'],['3','تحديث بيانات قوى بشرية مستشفى سوهاج العام (1).xlsx']].map(([kk,nm])=>fld(nm,g(r,'src').includes(kk)?'موجود ✓':'غير موجود')).join('')+'</div>';return}
-  p.innerHTML=`<div class="sec-title">ما تم إدخاله في نموذج التحديث</div><div class="row">`+[['الاسم رباعي من البطاقة (إن اختلف)','updName'],['التليفون (سجل المنشأة - مختلف)','phone_rec'],['المسمى الوظيفي (نموذج التحديث)','updTitle'],['التخصص (نموذج التحديث)','updSpec'],['الدرجة العلمية','updDegree'],['جهة الدرجة العلمية','updDegSource'],['سنة الدرجة العلمية','updDegYear'],['عدد مرات الإرسال','updCount'],['آخر إرسال','updTime']].map(([l,kk])=>fld(l,g(r,kk))).join('')+'</div>';
+  if(k==='view_place'){p.innerHTML=[['مكان العمل الحالي',[['القطاع','sector'],['المحافظة','gov'],['الإدارة','admin'],['المنشأة','facility'],['مكان العمل بالمنشأة','workplace']]],['بيانات مكان العمل الأصلي',[['القطاع','baseSector'],['المحافظة','baseGov'],['الإدارة','baseAdmin'],['المنشأة','baseFacility']]]].map(([t,fs])=>`<div class="sec-title">${t}</div><div class="row">${fs.map(([l,kk])=>fld(l,g(r,kk))).join('')}</div>`).join('');return}
+  p.innerHTML=`<div class="sec-title">بيانات التحديث</div><div class="row">`+[['الاسم رباعي من البطاقة (إن اختلف)','updName'],['التليفون (سجل المنشأة - مختلف)','phone_rec'],['المسمى الوظيفي','updTitle'],['التخصص','updSpec'],['الدرجة العلمية','updDegree'],['جهة الدرجة العلمية','updDegSource'],['سنة الدرجة العلمية','updDegYear'],['عدد مرات الإرسال','updCount'],['آخر إرسال','updTime']].map(([l,kk])=>fld(l,g(r,kk))).join('')+'</div>';
 }
 function toggleCut(){const c=F('cut');if(!c)return;CTX.root.querySelectorAll('.cutf').forEach(x=>x.classList.toggle('hidden',!c.checked))}
 function readForm(fields){const o={};fields.forEach(f=>{if(!f.k)return;if(f.t==='radio'){const e=CTX.root.querySelector(`[data-f="${f.k}"]:checked`);o[f.k]=e?e.value:''}else o[f.k]=val(f.k)});return o}
@@ -507,9 +592,21 @@ function drawGrid(t){
 }
 function editRec(t,i){EDITING={t,i,v:recs(editNid,t)[i]};drawPanel();window.scrollTo({top:0,behavior:'smooth'})}
 function delRec(t,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;STORE.rec[editNid][t].splice(i,1);EDITING=null;saveStore();drawPanel()}
-function dl(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
+function saveTable(base,rows,sheet){
+  const str=rows.map(r=>r.map(v=>v==null?'':String(v)));
+  if(window.XLSX){
+    const ws=XLSX.utils.aoa_to_sheet(str);
+    ws['!cols']=str[0].map((h,i)=>({wch:Math.min(45,Math.max(10,h.length+2,...str.slice(1,300).map(r=>(r[i]||'').length+2)))}));
+    ws['!views']=[{RTL:true}];
+    const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+    XLSX.utils.book_append_sheet(wb,ws,(sheet||'Man Power').slice(0,31));
+    XLSX.writeFile(wb,base+'.xlsx');return}
+  const q=v=>'"'+(/^\d{11,}$/.test(v)?v+'\t':v).replace(/"/g,'""')+'"';
+  const csv='\ufeff'+str.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=base+'.csv';a.click();
+}
 function exportRecs(t){const fm=FORMS[t];const fs=fm.fields.filter(f=>f.k);const arr=recs(editNid,t);if(!arr.length){toast('لا توجد بيانات للتصدير',1);return}
-  dl(`${t}_${editNid}.csv`,[['الرقم القومي','الاسم',...fs.map(f=>f.l)]].concat(arr.map(o=>[editNid+'\t',g(curRow,'name'),...fs.map(f=>f.k==='cut'?(o.cut?'نعم':'لا'):o[f.k]||'')])))}
+  saveTable(`${t}_${editNid}`,[['الرقم القومي','الاسم',...fs.map(f=>f.l)]].concat(arr.map(o=>[editNid,g(curRow,'name'),...fs.map(f=>f.k==='cut'?(o.cut?'نعم':'لا'):o[f.k]||'')])))}
 
 function go(v){
   ['form','dash','rep'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
@@ -517,9 +614,9 @@ function go(v){
   if(v==='dash')dash();window.scrollTo(0,0);
 }
 function dash(){
-  const c=s=>R.filter(r=>g(r,'src').includes(s)).length;
   const active=R.filter(r=>g(r,'status').startsWith('قائم بالعمل')).length;
-  $('stats').innerHTML=[['إجمالي الموظفين (بدون تكرار)',R.length],['قائم بالعمل',active],['الشيت الأول',c('1')],['الشيت الثاني',c('2')],['نموذج التحديث',c('3')],['موجود في الثلاث شيتات',R.filter(r=>g(r,'src')==='123').length]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const m=R.filter(r=>g(r,'gender')==='ذكر').length,f=R.filter(r=>/^(أنثى|انثى|انثي)$/.test(g(r,'gender').trim())).length;
+  $('stats').innerHTML=[['إجمالي الموظفين',R.length],['قائم بالعمل',active],['ذكور',m],['إناث',f]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   table('dash-t','status','حالة الموظف');
 }
 function table(id,k,label){
@@ -529,22 +626,24 @@ function table(id,k,label){
 }
 const RL={status:'حالة الموظف',jobGroup:'المجموعة الوظيفية',title:'المسمى الوظيفي',specialty:'التخصص',grade:'الدرجة الوظيفية',workplace:'مكان العمل بالمنشأة'};
 function report(k){go('rep');$('rep-title').innerHTML='التوزيع طبقا لـ <span>'+RL[k]+'</span>';table('rep-t',k,RL[k])}
-function exportCSV(){
-  const hd=['الرقم القومي','الاسم','النوع','تاريخ الميلاد','التليفون','البريد','محافظة الإقامة','العنوان','رقم الملف','الرقم التأميني','صفة الموظف','حالة الموظف','تاريخ التعيين','تاريخ استلام العمل','المجموعة الوظيفية','المجموعة النوعية','المسمى الوظيفي','التخصص','الدرجة','المؤهل','مكان العمل','الدرجة العلمية (نموذج التحديث)','المصدر'];
-  const ks=['nid','name','gender','birth','phone','email','resGov','address','fileNo','insNo','capacity','status','hireDate','receiptDate','jobGroup','jobType','title','specialty','grade','qual','workplace','updDegree','src'];
-  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const csv='\ufeff'+[hd.map(q).join(',')].concat(cur.map(r=>ks.map(k=>q(k==='nid'?g(r,k)+'\t':g(r,k))).join(','))).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Man_Power_employees.csv';a.click();
+function exportXLSX(){
+  if(!cur.length){toast('لا توجد نتائج للتنزيل',1);return}
+  const hd=['الرقم القومي','الاسم','النوع','تاريخ الميلاد','التليفون','البريد','محافظة الإقامة','العنوان','رقم الملف','الرقم التأميني','صفة الموظف','حالة الموظف','تاريخ التعيين','تاريخ استلام العمل','المجموعة الوظيفية','المجموعة النوعية','المسمى الوظيفي','التخصص','الدرجة','المؤهل','مكان العمل'];
+  const ks=['nid','name','gender','birth','phone','email','resGov','address','fileNo','insNo','capacity','status','hireDate','receiptDate','jobGroup','jobType','title','specialty','grade','qual','workplace'];
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  saveTable(`Man_Power_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,[hd].concat(cur.map(r=>ks.map(k=>g(r,k)))),'الموظفين');
 }
 applyF();
 </script>
 
-<div id="auth-ov" style="position:fixed;inset:0;background:#F8F9FA;z-index:9999;display:flex;align-items:center;justify-content:center;font-family:inherit" dir="rtl">
-  <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:28px;width:340px;max-width:92vw;box-shadow:0 4px 20px rgba(0,0,0,.08)">
-    <h3 style="margin:0 0 16px;text-align:center">Man <span style="color:#D4AF37">Power</span> — تسجيل الدخول</h3>
-    <input id="a-mail" type="email" class="form-control" placeholder="البريد الإلكتروني" style="margin-bottom:10px" autocomplete="username">
-    <input id="a-pass" type="password" class="form-control" placeholder="كلمة المرور" style="margin-bottom:12px" autocomplete="current-password">
-    <button class="btn btn-primary" style="width:100%" onclick="window.__LOGIN()">دخول</button>
+<div id="auth-ov" class="auth-ov" dir="rtl">
+  <div class="auth-box">
+    <div class="logo-mark">MP</div>
+    <h3>Man <span>Power</span></h3>
+    <p>سجّل الدخول للمتابعة</p>
+    <input id="a-mail" type="email" class="form-control" placeholder="البريد الإلكتروني" autocomplete="username">
+    <input id="a-pass" type="password" class="form-control" placeholder="كلمة المرور" autocomplete="current-password">
+    <button class="btn btn-primary" onclick="window.__LOGIN()">دخول</button>
     <div id="a-msg" style="margin-top:12px;font-size:13px;text-align:center;color:#6B7280"></div>
   </div>
 </div>
