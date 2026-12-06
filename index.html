@@ -157,6 +157,9 @@ td.name{text-align:right;font-weight:700}
 .search-actions{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin-top:6px;padding-top:14px;border-top:1px dashed var(--mp-border)}
 .search-actions .btn{min-width:120px;height:44px}
 .hdr-card{background:#F3F4F6;border:1px solid #E1E4E8;border-radius:14px;padding:16px 16px 4px;margin-bottom:14px;box-shadow:none}
+.dtw{position:relative}.dtw .form-control{padding-left:42px}.dtb{position:absolute;left:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;cursor:pointer;line-height:1;padding:4px 6px}.dtp{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.badge.ok{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.rv-lock{background:#F3F4F6!important;color:#6B7280}
 .nid-box{margin-top:6px;font-size:12.5px;line-height:1.6;border-radius:10px;padding:0}
 .nid-box.found{background:#FFF4D6;border:1px solid var(--mp-gold);color:#7a5c0b;padding:8px 10px}
 .nid-box.free{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:6px 10px}
@@ -234,6 +237,7 @@ table.mp tr.tot td{background:#FFF6D8;font-weight:800}
           <a onclick="pick('res')">بحث النيابة والزمالة</a>
         </div></div>
       <button id="n-edit" class="hbtn" onclick="openEditPage()" title="تعديل البيانات" aria-label="تعديل البيانات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>تعديل البيانات</span></button>
+      <button id="n-rev" class="hbtn" onclick="openReview()" title="مراجعة البيانات" aria-label="مراجعة البيانات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>مراجعة البيانات</span></button>
       <button class="btn btn-primary hnew" onclick="newEmp()" title="تسجيل موظف جديد">+<span class="lbl"> تسجيل موظف جديد</span></button>
     </div>
     </div>
@@ -293,6 +297,13 @@ table.mp tr.tot td{background:#FFF6D8;font-weight:800}
   <div id="emp" class="hidden"></div>
 </div>
 
+<div id="v-rev" class="hidden">
+  <div class="w3layouts_header"><h2>مراجعة <span>البيانات</span></h2><hr></div>
+  <section class="card search-card"><div class="card-head"><span class="ico">✅</span>ابحث عن الموظف بالاسم أو الرقم القومي</div>
+    <div class="card-body"><div class="row"><div class="col-md-9"><label>الاسم أو الرقم القومي</label><input id="rv-q" class="form-control" placeholder="اكتب الاسم أو الرقم القومي" onkeydown="if(event.key==='Enter')rvSearch()"></div></div>
+    <div class="search-actions"><button class="btn btn-primary" onclick="rvSearch()">بحث</button></div></div></section>
+  <div id="rv-res"></div><div id="rv-form"></div>
+</div>
 <div id="v-dash" class="hidden">
   <div class="w3layouts_header"><h2>Man <span>Power</span> Dashboard</h2><hr></div>
   <div class="muted" id="dash-note" style="margin-bottom:10px"></div>
@@ -405,11 +416,11 @@ function fieldHtml(f,vals){
   let c='';
   if(f.t==='select'){const list=resolve(f,getv);const dis=(f.p&&f.need!==false&&f.p.some(pk=>!getv(pk))&&!v)||(f.dis&&f.dis(getv));c=`<select class="form-control" data-f="${f.k}" data-t="select"${dis?' disabled':''}>${optsHtml(list,v)}</select>`}
   else if(f.t==='list'){const list=resolve(f,getv);c=`<input class="form-control" data-f="${f.k}" data-t="list" list="dl-${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'..اختر أو اكتب..')}"><datalist id="dl-${f.k}">${list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`}
-  else if(f.t==='date')c=`<input class="form-control" data-f="${f.k}" data-t="date" value="${esc(v)}" placeholder="${DT}" maxlength="10" inputmode="numeric"${f.ro?' readonly':''}>`;
+  else if(f.t==='date'){const inp=`<input class="form-control" data-f="${f.k}" data-t="date" value="${esc(v)}" placeholder="${DT}" maxlength="10" inputmode="numeric"${f.ro?' readonly':''}>`;c=f.ro?inp:`<div class="dtw">${inp}<button type="button" class="dtb" tabindex="-1" title="اختر من التقويم" onclick="openCal(this)">📅</button><input type="date" class="dtp" tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()" oninput="event.stopPropagation()" onchange="event.stopPropagation();calPick(this)"></div>`}
   else if(f.t==='textarea')c=`<textarea class="form-control" rows="2" data-f="${f.k}" data-t="textarea">${esc(v)}</textarea>`;
   else if(f.t==='check')c=`<div class="chk"><input type="checkbox" data-f="${f.k}" data-t="check"${v?' checked':''}><span>${esc(f.l)}</span></div>`;
   else if(f.t==='radio')c=`<div class="radios">${f.o.map(o=>`<label><input type="radio" name="r-${f.k}" data-f="${f.k}" data-t="radio" value="${esc(o)}"${o===v?' checked':''}> ${esc(o)}</label>`).join('')}</div>`;
-  else c=`<input class="form-control" data-f="${f.k}" data-t="${f.t||'text'}" value="${esc(v)}"${f.ml?` maxlength="${f.ml}"`:''}${f.ro?' readonly':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
+  else c=`<input class="form-control"${f.num?' data-num="1" inputmode="numeric"':''} data-f="${f.k}" data-t="${f.t||'text'}" value="${esc(v)}"${f.ml?` maxlength="${f.ml}"`:''}${f.ro?' readonly':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
   return `<div class="${cls}" data-w="${f.k}">${f.t==='check'?'':lab}${c}${f.box?'<div class="nid-box" id="nid-box"></div>':''}<div class="err-msg" data-e="${f.k}"></div></div>`;
 }
 const renderFields=(fields,vals)=>`<div class="row">${fields.map(f=>fieldHtml(f,vals||{})).join('')}</div>`;
@@ -423,7 +434,7 @@ function applyShow(fields){fields.forEach(f=>{if(!f.show)return;const w=ER.query
 function autoCalc(fields){fields.forEach(f=>{if(f.auto){const [a,b]=f.ac;setVal(f.k,daysBetween(val(a),val(b)))}})}
 function bindForm(root,fields,after,scope){
   const fl=()=>typeof fields==='function'?fields():fields,af=(e,t)=>{const a=typeof after==='function'&&after;a&&a(e,t)};
-  root.addEventListener('input',ev=>{ER=scope||root;const e=ev.target;e.classList.remove('Error');if(e.dataset.t==='date'){mask(e);autoCalc(fl())}af(e,'input')});
+  root.addEventListener('input',ev=>{ER=scope||root;const e=ev.target;e.classList.remove('Error');if(e.dataset.num){const n=e.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(n!==e.value)e.value=n}if(e.dataset.t==='date'){mask(e);autoCalc(fl())}af(e,'input')});
   root.addEventListener('change',ev=>{ER=scope||root;const e=ev.target,k=e.dataset.f;if(k){cascade(fl(),k);applyShow(fl())}autoCalc(fl());af(e,'change')});
 }
 function readForm(fields){const o={};fields.forEach(f=>{if(f.k&&F(f.k))o[f.k]=val(f.k)});return o}
@@ -474,7 +485,7 @@ const secPartF=P=>[
   ...placeF(P+'o',['gov','sect','admin','fac'],LBL4,null,3),
   {t:'sec',l:'بيانات الإنتداب الجزئى'},
   {k:P+'type',l:'النوع',t:'radio',o:['انتداب جزئى','مأمورية','تكليف أعمال'],col:12,def:'انتداب جزئى'},
-  {k:P+'days',l:'عدد الأيام',t:'text',col:3,auto:1,ro:1,ac:[P+'from',P+'to']},
+  {k:P+'days',l:'عدد الأيام',t:'text',col:3,num:1,ml:4,ph:'ادخل عدد الأيام'},
   ...placeF(P,['gov','sect','admin','fac'],{gov:'المحافظة',sect:'القطاع',admin:'الادارة',fac:'المكان المنتدب له'},{gov:1,fac:1},3),
   ...dates(P,'التاريخ من','التاريخ الى'),
   {k:P+'no',l:'رقم القرار',t:'text',col:3,ph:'ادخل رقم'},{k:P+'dt',l:'تاريخ القرار',t:'date',col:3},
@@ -531,7 +542,7 @@ const HEADER=[
 const BASIC=[
  ['ملاحظات',[{k:'notes',l:'ملاحظات',t:'textarea',col:12}]],
  ['البيانات الشخصية',[
-  {k:'name',l:'اسم الموظف',t:'text',req:1,col:4,ph:'الاسم يجب أن يكون من 12 إلى 50 حرف'},
+  {k:'name',l:'اسم الموظف',t:'text',req:1,col:4,ph:'حروف فقط (من 12 إلى 50 حرف)'},
   {k:'insNo',l:'الرقم التأمينى',t:'text',col:2,ph:'ادخل رقم'},{k:'fileNo',l:'رقم الملف',t:'text',col:2},{k:'archNo',l:'رقم السجل',t:'text',col:2},
   {k:'nat',l:'الجنسية',t:'select',o:'nat',req:1,col:2,def:'مصرى'},
   {k:'nid',l:'الرقم القومي',t:'text',req:1,col:3,ml:14,ph:'14 رقم (أرقام فقط)',box:1},
@@ -583,7 +594,7 @@ function sxCheck(infos){for(const info of (infos||[])){const fs=sxFields(info.k)
   if(info.type&&val(P+'type')!==info.type){toast('نوع السجل يجب أن يكون «'+info.type+'» ليتوافق مع حالة الموظف',1);return false}}return true}
 function sxCommit(infos,doc){if(!infos||!infos.length)return;doc.rec=Object.assign({},doc.rec||{});
   infos.forEach(info=>{const P=SX_PRE[info.k],o={};
-    sxFields(info.k).filter(f=>f.k).forEach(f=>{o[f.k.slice(P.length)]=val(f.k)});const dd=daysBetween(o.from,o.to);o.period=dd?dd+' يوم':'';if(info.k==='secPart')o.days=dd||'';
+    sxFields(info.k).filter(f=>f.k).forEach(f=>{o[f.k.slice(P.length)]=val(f.k)});const dd=daysBetween(o.from,o.to);o.period=dd?dd+' يوم':'';
     doc.rec[info.k]=(doc.rec[info.k]||[]).slice();doc.rec[info.k].push(o)})}
 /* سؤال تأكيد: نيابة ⇄ انتداب جزئى */
 let ST_ASK=null;
@@ -729,7 +740,7 @@ function renderList(){
   $('cnt-lbl').textContent=Q.total!=null?'عدد النتائج:':'نتائج هذه الصفحة:';
   $('cnt').textContent=Q.total!=null?Q.total:ROWS.length;
   const off=Q.page*PER;
-  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}${g(r,'empType')===EXT?' <span class="badge ext">من خارج المستشفى</span>':''}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${g(r,'empType')===EXT?esc([g(r,'baseFac'),g(r,'baseAdmin')].filter(Boolean).join(' — ')):'—'}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
+  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}${g(r,'reviewed')==='نعم'?' <span class="badge ok">تمت المراجعة</span>':''}${g(r,'empType')===EXT?' <span class="badge ext">من خارج المستشفى</span>':''}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${g(r,'empType')===EXT?esc([g(r,'baseFac'),g(r,'baseAdmin')].filter(Boolean).join(' — ')):'—'}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
   let h='';
   if(Q.mode==='range')h=pageBtns(Q.page,PI.bounds.length);
   else h=`<button class="btn btn-secondary btn-sm" ${Q.page?'':'disabled'} onclick="loadQ(${Q.page-1})">→ السابق</button><span>صفحة ${Q.page+1}</span><button class="btn btn-secondary btn-sm" ${Q.more?'':'disabled'} onclick="loadQ(${Q.page+1})">التالي ←</button>`;
@@ -740,10 +751,10 @@ async function exportXLSX(useForm){
   if(!db)return;ER=$('sform');const F=useForm?buildFilters(readForm(SF)):(Q.F||[]);
   toast('جاري تجهيز الملف… قد يستغرق بعض الوقت');
   Q.srvAll=true;const rows=[];let after=null,guard=0;
-  const hd=['الرقم القومي','الاسم','النوع','تاريخ الميلاد','التليفون','البريد','محافظة الإقامة','العنوان','رقم الملف','الرقم التأميني','صفة الموظف','حالة الموظف','تاريخ التعيين','تاريخ استلام العمل','المجموعة الوظيفية','المجموعة النوعية','المسمى الوظيفي','التخصص','الدرجة','المؤهل'];
-  const ks=['nid','name','gender','birth','phone','email','resGov','address','fileNo','insNo','capacity','status','hireDate','receiptDate','jobGroup','jobType','title','specialty','grade','qual'];
+  const hd=['الرقم القومي','الاسم','النوع','تاريخ الميلاد','التليفون','البريد','محافظة الإقامة','العنوان','رقم الملف','الرقم التأميني','صفة الموظف','حالة الموظف','تاريخ التعيين','تاريخ استلام العمل','المجموعة الوظيفية','المجموعة النوعية','المسمى الوظيفي','التخصص','الدرجة','المؤهل','ملاحظات','تمت المراجعة'];
+  const ks=['nid','name','gender','birth','phone','email','resGov','address','fileNo','insNo','capacity','status','hireDate','receiptDate','jobGroup','jobType','title','specialty','grade','qual','notes','reviewed'];
   try{
-    while(guard++<200){const r=await fetchPage(F,after,300);r.docs.forEach(d=>{const x=d.data();rows.push(ks.map(k=>g(x,k)))});if(!r.more||!r.last)break;after=r.last}
+    while(guard++<200){const r=await fetchPage(F,after,300);r.docs.forEach(d=>{const x=d.data();rows.push(ks.map(k=>k==='reviewed'?(g(x,k)==='نعم'?'نعم':'لا'):k==='notes'?(g(x,'notes')||g(x.form,'notes')):g(x,k)))});if(!r.more||!r.last)break;after=r.last}
   }catch(e){toast('تعذر تجهيز الملف: '+(e.message||e),1);return}
   if(!rows.length){toast('لا توجد نتائج للتنزيل',1);return}
   const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -761,6 +772,7 @@ async function saveTable(base,rows,sheet,title){
   const str=rows.map(r=>r.map(v=>v==null?'':String(v)));
   const n=str[0].length;
   const widths=str[0].map((h,c)=>Math.min(45,Math.max(10,h.length+4,...str.slice(1,300).map(r=>(r[c]||'').length+2))));
+  const revCol=str[0].indexOf('تمت المراجعة');
   try{
     if(!window.ExcelJS)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('x'));document.head.appendChild(sc)});
     const wb=new ExcelJS.Workbook();wb.views=[{rightToLeft:true}];
@@ -779,7 +791,7 @@ async function saveTable(base,rows,sheet,title){
       r.forEach((v,c)=>{
         const cell=row.getCell(c+1);cell.value=v;cell.numFmt='@';cell.border=bd;
         if(i===0){cell.font={name:'Arial',size:11,bold:true,color:{argb:'FFFFFFFF'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF374151'}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true}}
-        else{cell.font={name:'Arial',size:10};cell.alignment={horizontal:'right',vertical:'middle',wrapText:true}}
+        else{cell.font={name:'Arial',size:10};cell.alignment={horizontal:'right',vertical:'middle',wrapText:true};if(revCol>=0&&r[revCol]==='نعم')cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC6EFCE'}}}
       });
       if(i===0)row.height=26;
     });
@@ -856,8 +868,14 @@ function drawBasic(){
   drawSx();
 }
 const AR_DIG='٠١٢٣٤٥٦٧٨٩';
+function openCal(b){const w=b.closest('.dtw'),t=w.querySelector('[data-t="date"]'),p=w.querySelector('.dtp');if(!t||t.readOnly||t.disabled)return;
+  const d=pD(t.value),z=n=>String(n).padStart(2,'0');p.value=d?`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`:'';
+  try{p.showPicker()}catch(e){p.focus();p.click()}}
+function calPick(p){const m=String(p.value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return;const t=p.closest('.dtw').querySelector('[data-t="date"]');
+  t.value=`${m[3]}-${m[2]}-${m[1]}`;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}
 function afterBasic(e,type){
   const k=e.dataset.f;
+  if(k==='name'&&type==='input'){const n=e.value.replace(/[^\p{L}\p{M}\s]/gu,'');if(n!==e.value)e.value=n}
   if(k==='nid'&&type==='input'&&!e.readOnly){
     const n=e.value.replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/\D/g,'').slice(0,14);if(e.value!==n)e.value=n;
     const msg=ER.querySelector('[data-e="nid"]'),b=birthOf(n);
@@ -878,6 +896,7 @@ async function saveBasic(){
   const sxi=sxActive();if(!sxCheck(sxi))return;
   const o=readForm(fields);
   if(o.empType!==EXT){o.baseGov=o.baseSect=o.baseAdmin=o.baseFac=''}
+  if(!/^[\p{L}\p{M}\s]+$/u.test(o.name)){F('name').classList.add('Error');toast('اسم الموظف يجب أن يكون حروفاً فقط (بدون أرقام أو رموز)',1);return}
   if(o.name.length<12||o.name.length>50){F('name').classList.add('Error');toast('الاسم يجب أن يكون من 12 إلى 50 حرف',1);return}
   if(!/^\d{14}$/.test(o.nid)){F('nid').classList.add('Error');const m=ER.querySelector('[data-e="nid"]');if(m)m.textContent='الرقم القومي يجب أن يكون 14 رقماً فقط';toast('الرقم القومي يجب أن يكون 14 رقماً فقط (أرقام بدون حروف أو مسافات)',1);return}
   const b=birthOf(o.nid);if(!b){F('nid').classList.add('Error');toast('الرقم القومي غير صالح — تاريخ الميلاد بداخله غير صحيح',1);return}
@@ -925,7 +944,7 @@ function editRec(t,i){EDITING={t,i,v:recs(t)[i]};drawPanel();window.scrollTo({to
 async function delRec(t,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;const arr=recs(t).slice();arr.splice(i,1);
   try{await ref(CUR.nid).set({rec:{[t]:arr}},{merge:true});CUR.rec=Object.assign({},CUR.rec||{},{[t]:arr});drawPanel();toast('تم حذف السجل')}catch(e){toast('تعذر الحذف: '+e.message,1)}}
 function exportRecs(t){const pt=PART[t],fs=pt.fields.filter(f=>f.k),arr=recs(t);if(!arr.length){toast('لا توجد بيانات للتصدير',1);return}
-  saveTable(`${t}_${CUR.nid}`,[['الرقم القومي','الاسم',...fs.map(f=>f.l)]].concat(arr.map(o=>[CUR.nid,g(CUR,'name'),...fs.map(f=>f.k==='cut'?(o.cut?'نعم':'لا'):o[f.k]||'')])),pt.title,pt.title)}
+  saveTable(`${t}_${CUR.nid}`,[['الرقم القومي','الاسم',...fs.map(f=>f.l),'ملاحظات','تمت المراجعة']].concat(arr.map(o=>[CUR.nid,g(CUR,'name'),...fs.map(f=>f.k==='cut'?(o.cut?'نعم':'لا'):o[f.k]||''),g(CUR,'notes')||g(CUR.form,'notes'),g(CUR,'reviewed')==='نعم'?'نعم':'لا'])),pt.title,pt.title)}
 function drawUpd(){
   PF=[];PA=null;const fl=(l,v)=>`<div class="col-md-4"><label>${l}</label><div class="form-control" style="background:#F9FAFB;height:auto;min-height:42px">${esc(v)||'—'}</div></div>`;
   const items=[['الاسم (من التحديث)','updName'],['المسمى الوظيفي','updTitle'],['التخصص','updSpec'],['الدرجة العلمية','updDegree'],['جهة الحصول على الدرجة','updDegSource'],['سنة الحصول','updDegYear'],['التليفون','phone_rec'],['عدد مرات التحديث','updCount'],['وقت آخر تحديث','updTime']];
@@ -954,9 +973,58 @@ async function report(k){
   catch(e){$('rep-note').textContent='تعذر تحميل التقرير: '+e.message}
 }
 function go(v){
-  ['form','dash','rep','mp'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+  ['form','dash','rep','mp','rev'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));$('n-rev').classList.toggle('on',v==='rev');
   $('n-form').classList.toggle('active',v==='form');$('n-dash').classList.toggle('active',v==='dash');$('n-mp').classList.toggle('on',v==='mp');
   if(v==='dash')dash();if(v==='mp')mpLoad();window.scrollTo(0,0);
+}
+/* ============ مراجعة البيانات ============ */
+let RV=null,RV_ROWS=[];
+const rvVals=()=>basicVals(RV);
+const REVF=[
+  {k:'nid',l:'الرقم القومي',t:'text',ro:1,col:4},{k:'name',l:'اسم الموظف',t:'text',ro:1,col:8},
+  {k:'hireDate',l:'تاريخ التعيين/التعاقد (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptHire',l:'تاريخ استلام العمل عند التعيين (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptFac',l:'تاريخ استلام العمل بالمنشأة (لا يمكن تعديله)',t:'date',ro:1,col:4},
+  {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:6},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:6},
+  {k:'grade',l:'الدرجة الوظيفية',t:'select',o:()=>{const a=rvVals().affil;return L.affilGrades[a]||uniq([].concat(...Object.values(L.affilGrades)))},req:1,col:4},
+  {k:'gradeDate',l:'تاريخ الحصول على الدرجة',t:'date',col:4},
+  {k:'specialty',l:'التخصص',t:'select',o:()=>specFor(rvVals().qual),req:1,col:4},
+  {k:'notes',l:'ملاحظات',t:'textarea',col:12}];
+const RV_EDIT=['grade','gradeDate','specialty','notes'];
+function openReview(){go('rev');setTimeout(()=>$('rv-q').focus(),50)}
+async function rvSearch(){
+  const q=$('rv-q').value.trim();if(!q){toast('اكتب الاسم أو الرقم القومي',1);return}
+  const box=$('rv-res');box.innerHTML='<div class="alert">جاري البحث…</div>';$('rv-form').innerHTML='';RV=null;
+  try{
+    const dig=q.replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/\s/g,'');let docs=[];
+    if(/^\d{14}$/.test(dig)){const d=await getEmp(dig);if(d)docs=[d]}
+    else{const F=/^\d+$/.test(dig)?[{t:'nid',v:dig}]:[{t:'name',words:norm(q).split(' ').filter(Boolean)}];
+      const r=await fetchPage(F,null,30);docs=r.docs.map(x=>x.data())}
+    RV_ROWS=docs;
+    if(!docs.length){box.innerHTML='<div class="alert">لا توجد نتائج</div>';return}
+    if(docs.length===1){box.innerHTML='';rvOpen(0);return}
+    box.innerHTML='<div class="table-responsive table-card"><table><thead><tr><th>م</th><th>الرقم القومي</th><th>اسم الموظف</th><th>المسمى الوظيفى</th><th>حالة الموظف</th><th>المراجعة</th><th></th></tr></thead><tbody>'+
+      docs.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(g(r,'nid'))}</td><td class="name">${esc(g(r,'name'))}</td><td>${esc(g(r,'title'))}</td><td>${esc(g(r,'status'))}</td><td>${g(r,'reviewed')==='نعم'?'<span class="badge ok">تمت المراجعة</span>':'—'}</td><td><button class="btn btn-primary btn-sm" onclick="rvOpen(${i})">مراجعة</button></td></tr>`).join('')+'</tbody></table></div>';
+  }catch(e){console.error(e);box.innerHTML='';toast('تعذر البحث: '+(e.message||e),1)}
+}
+function rvOpen(i){
+  RV=RV_ROWS[i];const host=$('rv-form');ER=host;
+  host.innerHTML='<div class="card"><div class="card-body">'+(g(RV,'reviewed')==='نعم'?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تمت مراجعة هذا الموظف ${g(RV,'reviewedAt')?'— '+esc(g(RV,'reviewedAt')):''}</div>`:'')+
+    renderFields(REVF,Object.assign({},rvVals(),{nid:g(RV,'nid')}))+'<div class="form-actions"><button class="btn btn-primary" onclick="rvSave()">حفظ وتسجيل المراجعة</button></div></div></div>';
+  host.querySelectorAll('input[readonly]').forEach(e=>e.classList.add('rv-lock'));
+  if(!host.dataset.b){bindForm(host,REVF,null,host);host.dataset.b=1}
+  host.scrollIntoView({behavior:'smooth'});
+}
+async function rvSave(){
+  ER=$('rv-form');if(!RV)return;const fs=REVF.filter(f=>RV_EDIT.includes(f.k));
+  if(!checkReq(fs))return;const o=readForm(fs);
+  if(o.gradeDate&&!pD(o.gradeDate)){F('gradeDate').classList.add('Error');toast('تاريخ الدرجة غير صحيح — استخدم التقويم أو الصيغة 01-12-2014',1);return}
+  const upd={grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes,reviewed:'نعم',reviewedAt:new Date().toLocaleString('ar-EG')};
+  const form=Object.assign({},RV.form||{},{grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
+  try{
+    await ref(RV.nid).set(Object.assign({},upd,{form}),{merge:true});
+    Object.assign(RV,upd,{form});NIDC[RV.nid]=RV;
+    const i=ROWS.findIndex(r=>r.nid===RV.nid);if(i>=0){ROWS[i]=RV;renderList()}
+    toast('تم حفظ التعديلات وتسجيل «تمت المراجعة»');const k=RV_ROWS.indexOf(RV);rvOpen(k>=0?k:0);
+  }catch(e){console.error(e);toast('تعذر الحفظ: '+(e.code==='permission-denied'?'لا توجد صلاحية':e.message),1)}
 }
 /* ============ البدء والدخول ============ */
 const FIREBASE_CONFIG={apiKey:"AIzaSyCwmUZOMcL7pBrEhuDbhnFavPPAUDegPRk",authDomain:"man-power-41bf5.firebaseapp.com",projectId:"man-power-41bf5",appId:"1:881870759572:web:15a0734da8abcb93c33681"};
