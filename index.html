@@ -584,7 +584,7 @@ const SX_ALL=['leaves','fellow','secTotal','secPart'].flatMap(sxFields);
 const recs=(k)=>((CUR&&CUR.rec&&CUR.rec[k])||[]);
 function sxSatisfied(info){if(!CUR||!info)return false;const a=recs(info.k);return info.type?a.some(r=>r.type===info.type):a.length>0}
 function sxActive(){if(val('empType')===EXT)return [];return SX_KINDS(val('status')).filter(i=>!sxSatisfied(i))}
-function drawSx(){const host=$('sx');if(!host)return;const st=val('status'),ext=val('empType')===EXT,infos=ext?[]:SX_KINDS(st);
+function drawSx(hid){const host=$(hid||'sx');if(!host)return;const st=val('status'),ext=val('empType')===EXT,infos=ext?[]:SX_KINDS(st);
   const key=st+'|'+infos.map(i=>sxSatisfied(i)?1:0).join('')+'|'+(ext?1:0);if(host.dataset.key===key)return;host.dataset.key=key;
   host.innerHTML=infos.map(info=>sxSatisfied(info)?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تم تسجيل بيانات ${info.n} لهذا الموظف مسبقاً</div>`
     :`<div class="sec-title" style="color:#B91C1C">بيانات ${info.n} مطلوبة لحالة «${esc(st)}» — لا يتم الحفظ بدونها</div>`+renderFields(sxFields(info.k),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
@@ -597,10 +597,10 @@ function sxCommit(infos,doc){if(!infos||!infos.length)return;doc.rec=Object.assi
     sxFields(info.k).filter(f=>f.k).forEach(f=>{o[f.k.slice(P.length)]=val(f.k)});const dd=daysBetween(o.from,o.to);o.period=dd?dd+' يوم':'';
     doc.rec[info.k]=(doc.rec[info.k]||[]).slice();doc.rec[info.k].push(o)})}
 /* سؤال تأكيد: نيابة ⇄ انتداب جزئى */
-let ST_ASK=null;
-function askStatus(q,yesStatus){const has=[...(F('status')||{options:[]}).options].some(o=>o.value===yesStatus);if(!has)return;ST_ASK=yesStatus;
+let ST_ASK=null,ST_ER=null;
+function askStatus(q,yesStatus){ST_ER=ER;const has=[...(F('status')||{options:[]}).options].some(o=>o.value===yesStatus);if(!has)return;ST_ASK=yesStatus;
   openModal(`<h3>${q}</h3><div class="choice"><button class="btn btn-primary" onclick="stAnswer(1)">نعم</button><button class="btn btn-secondary" onclick="stAnswer(0)">لا</button></div>`)}
-function stAnswer(y){closeModal();ER=$('emp');if(y&&ST_ASK){setVal('status',ST_ASK);applyShow(PF)}ST_ASK=null;drawSx()}
+function stAnswer(y){closeModal();ER=ST_ER||$('emp');const rv=ER.id==='rv-form';if(y&&ST_ASK){setVal('status',ST_ASK);applyShow(rv?REVF.concat(SX_ALL):PF)}ST_ASK=null;drawSx(rv?'rv-sx':undefined)}
 /* ============ نموذج الموظف (مستند واحد لكل موظف في Firestore) ============ */
 const MAP={name:'name',insNo:'insNo',fileNo:'fileNo',nid:'nid',birth:'birth',resGov:'resGov',address:'address',phone:'phone',email:'email',capacity:'capacity',hireDate:'hireDate',receiptFac:'receiptDate',status:'status',group:'jobGroup',type:'jobType',title:'title',affil:'gradeAffil',grade:'grade',gradeDate:'gradeDate',qualLevel:'qualLevel',qual:'qual',qualYear:'qualYear',qualFrom:'qualSource',specialty:'specialty',tgov:'gov',tadmin:'admin',tfac:'facility',empType:'empType',baseGov:'baseGov',baseSect:'baseSector',baseAdmin:'baseAdmin',baseFac:'baseFac'};
 let CUR=null,curTab='basic',EDITING=null,ROWS=[],NIDC={};
@@ -983,12 +983,16 @@ const rvVals=()=>basicVals(RV);
 const REVF=[
   {k:'nid',l:'الرقم القومي',t:'text',ro:1,col:4},{k:'name',l:'اسم الموظف',t:'text',ro:1,col:8},
   {k:'hireDate',l:'تاريخ التعيين/التعاقد (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptHire',l:'تاريخ استلام العمل عند التعيين (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptFac',l:'تاريخ استلام العمل بالمنشأة (لا يمكن تعديله)',t:'date',ro:1,col:4},
-  {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:6},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:6},
+  {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'title',l:'المسمى الوظيفى (لا يمكن تعديله)',t:'text',ro:1,col:4},
+  {k:'empType',l:'تبعية الموظف',t:'text',ro:1,col:3},
+  {k:'status',l:'حالة الموظف',t:'select',o:()=>{const c=rvVals().capacity;return c?(L.capStatus[c]||[]):allStatuses()},req:1,col:5},
+  {k:'moveTo',l:'الوزارة أو الهيئة المنقول إليها',t:'text',req:1,col:4,ph:'اكتب اسم الوزارة أو الهيئة',show:v=>v('status')===ST_MOVE},
+  {k:'secPlace',l:'مكان الانتداب أو الإعارة',t:'text',req:1,col:4,ph:'اكتب الوزارة / الجهة المنتدب أو المعار إليها',show:v=>v('status')===ST_MINISTRY},
   {k:'grade',l:'الدرجة الوظيفية',t:'select',o:()=>{const a=rvVals().affil;return L.affilGrades[a]||uniq([].concat(...Object.values(L.affilGrades)))},req:1,col:4},
   {k:'gradeDate',l:'تاريخ الحصول على الدرجة',t:'date',col:4},
   {k:'specialty',l:'التخصص',t:'select',o:()=>specFor(rvVals().qual),req:1,col:4},
   {k:'notes',l:'ملاحظات',t:'textarea',col:12}];
-const RV_EDIT=['grade','gradeDate','specialty','notes'];
+const RV_EDIT=['status','moveTo','secPlace','grade','gradeDate','specialty','notes'];
 function openReview(){go('rev');setTimeout(()=>$('rv-q').focus(),50)}
 async function rvSearch(){
   const q=$('rv-q').value.trim();if(!q){toast('اكتب الاسم أو الرقم القومي',1);return}
@@ -1006,19 +1010,30 @@ async function rvSearch(){
   }catch(e){console.error(e);box.innerHTML='';toast('تعذر البحث: '+(e.message||e),1)}
 }
 function rvOpen(i){
-  RV=RV_ROWS[i];const host=$('rv-form');ER=host;
+  RV=RV_ROWS[i];CUR=RV;const host=$('rv-form');ER=host;
   host.innerHTML='<div class="card"><div class="card-body">'+(g(RV,'reviewed')==='نعم'?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تمت مراجعة هذا الموظف ${g(RV,'reviewedAt')?'— '+esc(g(RV,'reviewedAt')):''}</div>`:'')+
-    renderFields(REVF,Object.assign({},rvVals(),{nid:g(RV,'nid')}))+'<div class="form-actions"><button class="btn btn-primary" onclick="rvSave()">حفظ وتسجيل المراجعة</button></div></div></div>';
+    renderFields(REVF,Object.assign({},rvVals(),{nid:g(RV,'nid')}))+'<div id="rv-sx"></div><div class="form-actions"><button class="btn btn-primary" onclick="rvSave()">حفظ وتسجيل المراجعة</button></div></div></div>';
   host.querySelectorAll('input[readonly]').forEach(e=>e.classList.add('rv-lock'));
-  if(!host.dataset.b){bindForm(host,REVF,null,host);host.dataset.b=1}
+  if(!host.dataset.b){bindForm(host,()=>REVF.concat(SX_ALL),afterRv,host);host.dataset.b=1}
+  drawSx('rv-sx');
   host.scrollIntoView({behavior:'smooth'});
+}
+function afterRv(e,type){
+  if(e.dataset.f!=='status')return;
+  if(type==='change'){const sv=val('status');
+    if(sv===ST_PART)askStatus('هل الموظف نيابة؟',ST_FELPART);
+    else if(sv==='نيابة')askStatus('هل هو انتداب جزئي؟',ST_FELPART);}
+  drawSx('rv-sx');
 }
 async function rvSave(){
   ER=$('rv-form');if(!RV)return;const fs=REVF.filter(f=>RV_EDIT.includes(f.k));
   if(!checkReq(fs))return;const o=readForm(fs);
   if(o.gradeDate&&!pD(o.gradeDate)){F('gradeDate').classList.add('Error');toast('تاريخ الدرجة غير صحيح — استخدم التقويم أو الصيغة 01-12-2014',1);return}
-  const upd={grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes,reviewed:'نعم',reviewedAt:new Date().toLocaleString('ar-EG')};
-  const form=Object.assign({},RV.form||{},{grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
+  if(o.status!==ST_MOVE)o.moveTo='';if(o.status!==ST_MINISTRY)o.secPlace='';
+  const sxi=sxActive();if(!sxCheck(sxi))return;
+  const upd={status:o.status,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes,reviewed:'نعم',reviewedAt:new Date().toLocaleString('ar-EG')};
+  const tmp={rec:Object.assign({},RV.rec||{})};sxCommit(sxi,tmp);upd.rec=tmp.rec;
+  const form=Object.assign({},RV.form||{},{status:o.status,moveTo:o.moveTo,secPlace:o.secPlace,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
   try{
     await ref(RV.nid).set(Object.assign({},upd,{form}),{merge:true});
     Object.assign(RV,upd,{form});NIDC[RV.nid]=RV;
