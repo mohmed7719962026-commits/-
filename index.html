@@ -162,6 +162,7 @@ td.name{text-align:right;font-weight:700}
 .nid-box.free{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:6px 10px}
 .lnk{color:var(--mp-red);font-weight:800;cursor:pointer;margin-right:8px;text-decoration:underline}
 .muted{color:var(--mp-muted)}
+.badge.ext{background:#E0F2FE;border-color:#7DD3FC;color:#075985;margin-right:6px}
 .col-md-8{width:66.66%}
 @media(max-width:900px){.col-md-8{width:100%}}
 </style>
@@ -179,6 +180,7 @@ td.name{text-align:right;font-weight:700}
         <li><a onclick="report('specialty')">التوزيع طبقا للتخصص</a></li>
         <li><a onclick="report('grade')">التوزيع طبقا للدرجة الوظيفية</a></li>
         <li><a onclick="report('workplace')">التوزيع طبقا لمكان العمل بالمنشأة</a></li>
+        <li><a onclick="report('baseFac')">الموظفون من خارج المستشفى حسب المنشأة الأساسية</a></li>
       </ul></li>
       <li><a class="logout" onclick="window.__LOGOUT()"><span>خروج</span></a></li>
     </ul></nav>
@@ -207,7 +209,7 @@ td.name{text-align:right;font-weight:700}
   </div>
   <div id="list">
     <div class="results-head"><div class="count-chip"><span id="cnt-lbl">عدد النتائج:</span> <b id="cnt">0</b></div></div>
-    <div class="table-responsive table-card"><table><thead><tr><th>م</th><th>الرقم القومي</th><th>اسم الموظف</th><th>المسمى الوظيفي</th><th>التخصص</th><th>حالة الموظف</th><th>التليفون</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="table-responsive table-card"><table><thead><tr><th>م</th><th>الرقم القومي</th><th>اسم الموظف</th><th>المسمى الوظيفي</th><th>التخصص</th><th>حالة الموظف</th><th>الجهة الأساسية</th><th>التليفون</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="pager" id="pager"></div>
   </div>
   <div id="emp" class="hidden"></div>
@@ -256,6 +258,7 @@ const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replac
 const uniq=a=>[...new Set(a)];
 const g=(r,k)=>(r&&r[k]!=null?String(r[k]):'');
 const PER=25,COLL='employees';
+const INT='تابع للمستشفى',EXT='من خارج المستشفى';
 const DT='ادخل تاريخ مثال:01-12-2014';
 let db=null,FP=null,PI=null;
 function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),err?5000:2800)}
@@ -467,10 +470,12 @@ const partsOf=k=>FORMS[k].parts||[Object.assign({key:k},FORMS[k])];
 /* ===== بيانات الرأس (المحافظة / الإدارة / المنشأة / مكان العمل) ===== */
 const HEADER=[
   {k:'tgov',l:'المحافظة',t:'select',o:()=>['سوهاج'],req:1,col:2},
-  {k:'tadmin',l:'الإدارة',t:'select',o:()=>['سوهاج'],p:['tgov'],col:5},
-  {k:'tfac',l:'وحدة / مستشفى',t:'select',o:()=>['مستشفى سوهاج العام'],p:['tadmin'],col:5},
+  {k:'tadmin',l:'الإدارة',t:'select',o:()=>['سوهاج'],p:['tgov'],col:3},
+  {k:'tfac',l:'وحدة / مستشفى',t:'select',o:()=>['مستشفى سوهاج العام'],p:['tadmin'],col:4},
+  {k:'empType',l:'نوع الموظف',t:'select',o:()=>[INT,EXT],req:1,col:3,def:INT},
   {k:'kesm',l:'تبعية مكان العمل بالمنشأة',t:'select',o:'kesm',col:4},
-  {k:'wp',l:'مكان العمل بالمنشأة',t:'select',o:()=>L.wp,p:['kesm'],col:8}];
+  {k:'wp',l:'مكان العمل بالمنشأة',t:'select',o:()=>L.wp,p:['kesm'],col:8},
+  ...placeF('base',['gov','sect','admin','fac'],{gov:'المحافظة الأساسية',sect:'القطاع الأساسي',admin:'الإدارة الأساسية',fac:'المنشأة الأساسية'},{gov:1,fac:1},3).map(f=>Object.assign(f,{show:v=>v('empType')===EXT}))];
 /* ===== البيانات الأساسية ===== */
 const BASIC=[
  ['ملاحظات',[{k:'notes',l:'ملاحظات',t:'textarea',col:9},{k:'capital',l:'الإنتقال للعاصمة',t:'select',o:'capital',col:3}]],
@@ -518,9 +523,9 @@ function sxFields(kind){const P=SX_PRE[kind];return SX_MK[kind](P).filter(f=>f.k
 const SX_ALL=['leaves','fellow','secTotal'].flatMap(sxFields);
 const recs=(k)=>((CUR&&CUR.rec&&CUR.rec[k])||[]);
 function sxSatisfied(info){if(!CUR||!info)return false;const a=recs(info.k);return info.type?a.some(r=>r.type===info.type):a.length>0}
-function sxActive(){const info=SX_KIND(val('status'));return info&&!sxSatisfied(info)?info:null}
-function drawSx(){const host=$('sx');if(!host)return;const st=val('status'),info=SX_KIND(st);
-  const key=st+'|'+(info&&sxSatisfied(info)?1:0);if(host.dataset.key===key)return;host.dataset.key=key;
+function sxActive(){if(val('empType')===EXT)return null;const info=SX_KIND(val('status'));return info&&!sxSatisfied(info)?info:null}
+function drawSx(){const host=$('sx');if(!host)return;const st=val('status'),ext=val('empType')===EXT,info=ext?null:SX_KIND(st);
+  const key=st+'|'+(info&&sxSatisfied(info)?1:0)+'|'+(ext?1:0);if(host.dataset.key===key)return;host.dataset.key=key;
   if(!info){host.innerHTML='';return}
   if(sxSatisfied(info)){host.innerHTML=`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تم تسجيل بيانات ${info.n} لهذا الموظف مسبقاً</div>`;return}
   host.innerHTML=`<div class="sec-title" style="color:#B91C1C">بيانات ${info.n} مطلوبة لحالة «${esc(st)}» — لا يتم الحفظ بدونها</div>`+renderFields(sxFields(info.k),info.type?{[SX_PRE[info.k]+'type']:info.type}:{});}
@@ -532,13 +537,13 @@ function sxCommit(info,doc){if(!info)return;const P=SX_PRE[info.k],o={};
   sxFields(info.k).forEach(f=>{o[f.k.slice(P.length)]=val(f.k)});o.period=daysBetween(o.from,o.to)?daysBetween(o.from,o.to)+' يوم':'';
   doc.rec=Object.assign({},(CUR&&CUR.rec)||{});doc.rec[info.k]=(doc.rec[info.k]||[]).slice();doc.rec[info.k].push(o)}
 /* ============ نموذج الموظف (مستند واحد لكل موظف في Firestore) ============ */
-const MAP={name:'name',insNo:'insNo',fileNo:'fileNo',nid:'nid',birth:'birth',resGov:'resGov',address:'address',phone:'phone',email:'email',capacity:'capacity',hireDate:'hireDate',receiptFac:'receiptDate',status:'status',group:'jobGroup',type:'jobType',title:'title',sector:'sector',seniority:'seniority',affil:'gradeAffil',grade:'grade',gradeDate:'gradeDate',qualLevel:'qualLevel',qual:'qual',qualYear:'qualYear',qualFrom:'qualSource',specialty:'specialty',wp:'workplace',tgov:'gov',tadmin:'admin',tfac:'facility'};
+const MAP={name:'name',insNo:'insNo',fileNo:'fileNo',nid:'nid',birth:'birth',resGov:'resGov',address:'address',phone:'phone',email:'email',capacity:'capacity',hireDate:'hireDate',receiptFac:'receiptDate',status:'status',group:'jobGroup',type:'jobType',title:'title',sector:'sector',seniority:'seniority',affil:'gradeAffil',grade:'grade',gradeDate:'gradeDate',qualLevel:'qualLevel',qual:'qual',qualYear:'qualYear',qualFrom:'qualSource',specialty:'specialty',wp:'workplace',tgov:'gov',tadmin:'admin',tfac:'facility',empType:'empType',baseGov:'baseGov',baseSect:'baseSector',baseAdmin:'baseAdmin',baseFac:'baseFac'};
 let CUR=null,curTab='basic',EDITING=null,ROWS=[],NIDC={};
 const ref=nid=>db.collection(COLL).doc(nid);
 function basicVals(r){
   const v={};
-  if(r){for(const k in MAP)v[k]=g(r,MAP[k]);v.special=g(r,'disabled').trim()==='نعم'?1:'';v.sex=g(r,'gender')==='أنثى'?'انثي':g(r,'gender');v.receiptHire=g(r,'receiptDate');Object.assign(v,r.form||{})}
-  else Object.assign(v,{tgov:'سوهاج',tadmin:'سوهاج',tfac:'مستشفى سوهاج العام',nat:'مصرى'});
+  if(r){for(const k in MAP)v[k]=g(r,MAP[k]);v.special=g(r,'disabled').trim()==='نعم'?1:'';v.sex=g(r,'gender')==='أنثى'?'انثي':g(r,'gender');v.receiptHire=g(r,'receiptDate');Object.assign(v,r.form||{});if(!v.empType)v.empType=INT}
+  else Object.assign(v,{tgov:'سوهاج',tadmin:'سوهاج',tfac:'مستشفى سوهاج العام',nat:'مصرى',empType:INT});
   return v;
 }
 function buildDoc(o,prev){
@@ -557,6 +562,8 @@ const ALLBODY='كل الهيئات والقطاعات التابعة للوزا�
 const SF=[
  {k:'nid',l:'الرقم القومي',t:'text',col:3,ml:14},{k:'name',l:'الاسم',t:'text',col:3},{k:'insNo',l:'الرقم التأمينى',t:'text',col:3},
  {k:'status',l:'حالة الموظف',t:'select',o:v=>v('capacity')?(L.capStatus[v('capacity')]||[]):allStatuses(),p:['capacity'],need:false,col:3},
+ {k:'empType',l:'نوع الموظف',t:'select',o:()=>[INT,EXT],col:3},
+ {k:'baseFac',l:'المنشأة الأساسية (للموظفين من خارج المستشفى)',t:'list',o:()=>uniq(L.place.map(t=>t[3])).sort(),col:9},
  {k:'body',l:'تبعية الجهة',t:'select',o:()=>[ALLBODY],def:ALLBODY,col:3},
  {k:'sector',l:'القطاع',t:'select',o:'sector',col:3},
  {k:'kesm',l:'تبعية مكان العمل',t:'select',o:'kesm',col:3},{k:'wp',l:'مكان العمل بالمنشأة',t:'select',o:()=>L.wp,p:['kesm'],col:3},
@@ -581,6 +588,8 @@ function buildFilters(v){
   if(v.nid)f.push({t:'nid',v:v.nid.replace(/\D/g,'')});
   const words=norm(v.name).split(' ').filter(Boolean);if(words.length)f.push({t:'name',words});
   EQ.forEach(([k,c])=>{if(v[k])f.push({t:'eq',f:c,v:v[k]})});
+  if(v.empType)f.push(v.empType===EXT?{t:'eq',f:'empType',v:EXT}:{t:'emp',client:1});
+  if(v.baseFac)f.push({t:'eq',f:'baseFac',v:v.baseFac});
   [['rf','rt','receiptDate'],['ef','et','endDate'],['gf','gt','gradeDate']].forEach(([a,b,c])=>{const x=pD(v[a]),y=pD(v[b]);if(x||y)f.push({t:'rng',f:c,a:x,b:y,client:1})});
   return f;
 }
@@ -595,6 +604,7 @@ function passes(d,F){
   for(const f of F){
     if(f.t==='nid'){if(!String(d.nid||'').startsWith(f.v))return false}
     else if(f.t==='name'){const n=norm(g(d,'name')+' '+g(d,'updName'));if(!f.words.every(w=>n.includes(w)))return false}
+    else if(f.t==='emp'){if(g(d,'empType')===EXT)return false}
     else if(f.t==='eq'){if(g(d,f.f)!==f.v)return false}
     else if(f.t==='rng'){const x=pD(g(d,f.f));if(!x)return false;if(f.a&&x<f.a)return false;if(f.b&&x>f.b)return false}
   }
@@ -642,7 +652,7 @@ async function runSearch(){
   if(Q.mode==='range'&&Q.total==null)countQ([]).then(n=>{Q.total=n;renderList()});
 }
 async function loadQ(p){
-  $('tb').innerHTML='<tr><td colspan="8">جاري التحميل...</td></tr>';
+  $('tb').innerHTML='<tr><td colspan="9">جاري التحميل...</td></tr>';
   try{
     if(Q.mode==='range'){
       const b=PI.bounds;let q=db.collection(COLL).orderBy(FP).startAt(b[p]);if(p+1<b.length)q=q.endBefore(b[p+1]);
@@ -651,7 +661,7 @@ async function loadQ(p){
       const r=await fetchPage(Q.F,Q.cursors[p]);ROWS=r.docs.map(d=>d.data());Q.page=p;Q.more=r.more;Q.cursors[p+1]=r.last;
     }
     renderList();
-  }catch(e){console.error(e);$('tb').innerHTML=`<tr><td colspan="8" style="color:#c82333">تعذر تحميل البيانات: ${esc(e.message||e)}</td></tr>`}
+  }catch(e){console.error(e);$('tb').innerHTML=`<tr><td colspan="9" style="color:#c82333">تعذر تحميل البيانات: ${esc(e.message||e)}</td></tr>`}
 }
 function pageBtns(c,n){
   const set=new Set([0,n-1,c-2,c-1,c,c+1,c+2].filter(i=>i>=0&&i<n));let h='',prev=-1;
@@ -662,7 +672,7 @@ function renderList(){
   $('cnt-lbl').textContent=Q.total!=null?'عدد النتائج:':'نتائج هذه الصفحة:';
   $('cnt').textContent=Q.total!=null?Q.total:ROWS.length;
   const off=Q.page*PER;
-  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="8">لا توجد نتائج</td></tr>';
+  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}${g(r,'empType')===EXT?' <span class="badge ext">من خارج المستشفى</span>':''}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${g(r,'empType')===EXT?esc([g(r,'baseFac'),g(r,'baseAdmin')].filter(Boolean).join(' — ')):'—'}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
   let h='';
   if(Q.mode==='range')h=pageBtns(Q.page,PI.bounds.length);
   else h=`<button class="btn btn-secondary btn-sm" ${Q.page?'':'disabled'} onclick="loadQ(${Q.page-1})">→ السابق</button><span>صفحة ${Q.page+1}</span><button class="btn btn-secondary btn-sm" ${Q.more?'':'disabled'} onclick="loadQ(${Q.page+1})">التالي ←</button>`;
@@ -735,7 +745,7 @@ function drawEmp(){
   h+='<div class="card hdr-card" id="hdr"></div>';
   h+='<div class="ui-tabs"><ul class="ui-tabs-nav">'+TABS.map(t=>`<li class="${t[0]===curTab?'active':''}${isNew&&t[0]!=='basic'?' tab-disabled':''}"><a onclick="selTab('${t[0]}')">${t[1]}</a></li>`).join('')+'</ul><div class="ui-tabs-panel" id="panel"></div></div>';
   $('emp').innerHTML=h;
-  bindForm($('hdr'),HEADER,null,$('emp'));bindForm($('panel'),()=>PF,(e,t)=>PA&&PA(e,t),$('emp'));
+  bindForm($('hdr'),HEADER,e=>{if(e.dataset.f==='empType'&&curTab==='basic')drawSx()},$('emp'));bindForm($('panel'),()=>PF,(e,t)=>PA&&PA(e,t),$('emp'));
   drawHeader();drawPanel();
 }
 function drawHeader(){
@@ -765,6 +775,7 @@ async function saveBasic(){
   if(!checkReq(fields))return;
   const sxi=sxActive();if(!sxCheck(sxi))return;
   const o=readForm(fields);
+  if(o.empType!==EXT){o.baseGov=o.baseSect=o.baseAdmin=o.baseFac=''}
   if(o.name.length<12||o.name.length>50){F('name').classList.add('Error');toast('الاسم يجب أن يكون من 12 إلى 50 حرف',1);return}
   if(!/^\d{14}$/.test(o.nid)){F('nid').classList.add('Error');toast('الرقم القومي يجب أن يكون 14 رقم',1);return}
   const b=birthOf(o.nid);if(b&&b!==o.birth){F('birth').classList.add('Error');toast('تاريخ الميلاد غير مطابق للرقم القومي',1);return}
@@ -819,7 +830,7 @@ function drawUpd(){
 /* ============ الداشبورد والتقارير (من مستند إحصائيات واحد) ============ */
 let STATS=null;
 async function loadStats(){if(STATS)return STATS;const d=await db.collection('meta').doc('stats').get();STATS=d.exists?d.data():null;return STATS}
-const NOSTATS='لم يتم بناء الإحصائيات بعد: افتح أداة الترحيل (tools.html) ونفّذ الخطوة 3.';
+const NOSTATS='لم يتم بناء الإحصائيات بعد: افتح أداة الترحيل (tools.html) ونفّذ الخطوة 4.';
 function distTable(id,arr,label,total){
   $(id).innerHTML=`<thead><tr><th>${esc(label)}</th><th>العدد</th><th>النسبة</th><th style="width:30%"></th></tr></thead><tbody>`+(arr||[]).map(x=>{const p=total?Math.round(x.c*1000/total)/10:0;return `<tr><td class="name">${esc(x.l)}</td><td>${x.c}</td><td>${p}%</td><td><div class="bar"><i style="width:${p}%"></i></div></td></tr>`}).join('')+'</tbody>';
 }
@@ -827,11 +838,11 @@ async function dash(){
   try{const s=await loadStats();
     if(!s){$('stats').innerHTML='';$('dash-note').textContent=NOSTATS;$('dash-t').innerHTML='';return}
     $('dash-note').textContent=s.updated?'آخر تحديث للإحصائيات: '+s.updated:'';
-    $('stats').innerHTML=[['إجمالي الموظفين',s.total],['قائم بالعمل',s.active],['ذكور',s.male],['إناث',s.female]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    $('stats').innerHTML=[['إجمالي الموظفين',s.total],['تابعون للمستشفى',s.total-(s.external||0)],['من خارج المستشفى',s.external||0],['قائم بالعمل',s.active],['ذكور',s.male],['إناث',s.female]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
     distTable('dash-t',s.dist.status,'حالة الموظف',s.total);
   }catch(e){$('dash-note').textContent='تعذر تحميل الإحصائيات: '+e.message}
 }
-const REP={status:'حالة الموظف',jobGroup:'المجموعة الوظيفية',title:'المسمى الوظيفى',specialty:'التخصص',grade:'الدرجة الوظيفية',workplace:'مكان العمل بالمنشأة'};
+const REP={status:'حالة الموظف',jobGroup:'المجموعة الوظيفية',title:'المسمى الوظيفى',specialty:'التخصص',grade:'الدرجة الوظيفية',workplace:'مكان العمل بالمنشأة',baseFac:'المنشأة الأساسية (للموظفين من خارج المستشفى)'};
 async function report(k){
   go('rep');$('rep-title').textContent='التوزيع طبقا لـ '+REP[k];
   try{const s=await loadStats();if(!s){$('rep-t').innerHTML='';$('rep-note').textContent=NOSTATS;return}
@@ -878,8 +889,8 @@ async function startApp(){
   sf.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();runSearch()}});
   let err='';
   try{await tmo(runSearch(),25000,'انتهت مهلة تحميل البيانات — تحقق من الإنترنت أو من قواعد Firestore')}catch(e){err=e.message}
-  if(err)$('tb').innerHTML=`<tr><td colspan="8" style="color:#c82333">${esc(err)}</td></tr>`;
-  else if(!ROWS.length&&!Q.F.length)$('tb').innerHTML='<tr><td colspan="8">لا توجد بيانات بعد — افتح أداة الترحيل (tools.html) لنقل بيانات الموظفين.</td></tr>';
+  if(err)$('tb').innerHTML=`<tr><td colspan="9" style="color:#c82333">${esc(err)}</td></tr>`;
+  else if(!ROWS.length&&!Q.F.length)$('tb').innerHTML='<tr><td colspan="9">لا توجد بيانات بعد — افتح أداة الترحيل (tools.html) لنقل بيانات الموظفين.</td></tr>';
   $('auth-ov').style.display='none';
   ensureXLSX();
 }
