@@ -983,7 +983,7 @@ const rvVals=()=>basicVals(RV);
 const REVF=[
   {k:'nid',l:'الرقم القومي',t:'text',ro:1,col:4},{k:'name',l:'اسم الموظف',t:'text',ro:1,col:8},
   {k:'hireDate',l:'تاريخ التعيين/التعاقد (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptHire',l:'تاريخ استلام العمل عند التعيين (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptFac',l:'تاريخ استلام العمل بالمنشأة (لا يمكن تعديله)',t:'date',ro:1,col:4},
-  {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'title',l:'المسمى الوظيفى (لا يمكن تعديله)',t:'text',ro:1,col:4},
+  {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'title',l:'المسمى الوظيفى',t:'select',o:()=>{const v=rvVals();return titlesFor(v.group,v.type)},req:1,col:4},
   {k:'empType',l:'تبعية الموظف (اختيار إجباري)',t:'select',o:[INT,EXT],req:1,col:4},
   ...placeF('base',['gov','sect','admin','fac'],{gov:'المحافظة الأساسية',sect:'القطاع الأساسي',admin:'الإدارة الأساسية',fac:'المنشأة الأساسية'},{gov:1,fac:1},3).map(f=>Object.assign(f,{show:v=>v('empType')===EXT})),
   {k:'status',l:'حالة الموظف',t:'select',o:()=>{const c=rvVals().capacity;return c?(L.capStatus[c]||[]):allStatuses()},req:1,col:5},
@@ -993,7 +993,7 @@ const REVF=[
   {k:'gradeDate',l:'تاريخ الحصول على الدرجة',t:'date',col:4},
   {k:'specialty',l:'التخصص',t:'select',o:()=>specFor(rvVals().qual),req:1,col:4},
   {k:'notes',l:'ملاحظات',t:'textarea',col:12}];
-const RV_EDIT=['empType','baseGov','baseSect','baseAdmin','baseFac','status','moveTo','secPlace','grade','gradeDate','specialty','notes'];
+const RV_EDIT=['title','empType','baseGov','baseSect','baseAdmin','baseFac','status','moveTo','secPlace','grade','gradeDate','specialty','notes'];
 function openReview(){go('rev');setTimeout(()=>$('rv-q').focus(),50)}
 async function rvSearch(){
   const q=$('rv-q').value.trim();if(!q){toast('اكتب الاسم أو الرقم القومي',1);return}
@@ -1034,9 +1034,9 @@ async function rvSave(){
   if(o.status!==ST_MOVE)o.moveTo='';if(o.status!==ST_MINISTRY)o.secPlace='';
   if(o.empType!==EXT){o.baseGov=o.baseSect=o.baseAdmin=o.baseFac=''}
   const sxi=sxActive();if(!sxCheck(sxi))return;
-  const upd={empType:o.empType,baseGov:o.baseGov,baseSector:o.baseSect,baseAdmin:o.baseAdmin,baseFac:o.baseFac,status:o.status,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes,reviewed:'نعم',reviewedAt:new Date().toLocaleString('ar-EG')};
+  const upd={title:o.title,empType:o.empType,baseGov:o.baseGov,baseSector:o.baseSect,baseAdmin:o.baseAdmin,baseFac:o.baseFac,status:o.status,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes,reviewed:'نعم',reviewedAt:new Date().toLocaleString('ar-EG')};
   const tmp={rec:Object.assign({},RV.rec||{})};sxCommit(sxi,tmp);upd.rec=tmp.rec;
-  const form=Object.assign({},RV.form||{},{empType:o.empType,baseGov:o.baseGov,baseSect:o.baseSect,baseAdmin:o.baseAdmin,baseFac:o.baseFac,status:o.status,moveTo:o.moveTo,secPlace:o.secPlace,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
+  const form=Object.assign({},RV.form||{},{title:o.title,empType:o.empType,baseGov:o.baseGov,baseSect:o.baseSect,baseAdmin:o.baseAdmin,baseFac:o.baseFac,status:o.status,moveTo:o.moveTo,secPlace:o.secPlace,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
   try{
     await ref(RV.nid).set(Object.assign({},upd,{form}),{merge:true});
     Object.assign(RV,upd,{form});NIDC[RV.nid]=RV;
