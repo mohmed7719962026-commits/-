@@ -607,7 +607,7 @@ let CUR=null,curTab='basic',EDITING=null,ROWS=[],NIDC={};
 const ref=nid=>db.collection(COLL).doc(nid);
 function basicVals(r){
   const v={};
-  if(r){for(const k in MAP)v[k]=g(r,MAP[k]);v.special=g(r,'disabled').trim()==='نعم'?1:'';v.sex=g(r,'gender')==='أنثى'?'انثي':g(r,'gender');v.receiptHire=g(r,'receiptDate');Object.assign(v,r.form||{});if(!v.empType)v.empType=INT}
+  if(r){for(const k in MAP)v[k]=g(r,MAP[k]);v.special=g(r,'disabled').trim()==='نعم'?1:'';v.sex=g(r,'gender')==='أنثى'?'انثي':g(r,'gender');v.receiptHire=g(r,'receiptDate');Object.assign(v,r.form||{});if(!v.empType)v.empType=g(r,'empType')||''}
   else Object.assign(v,{tgov:'سوهاج',tadmin:'سوهاج',tfac:'مستشفى سوهاج العام',nat:'مصرى',empType:''});
   return v;
 }
@@ -853,7 +853,7 @@ function drawEmp(){
   drawHeader();drawPanel();
 }
 function drawHeader(){
-  ER=$('emp');$('hdr').innerHTML=renderFields(HEADER,basicVals(CUR));
+  ER=$('emp');$('hdr').innerHTML=renderFields(HEADER,curTab==='basic'?Object.assign({},basicVals(CUR),{empType:''}):basicVals(CUR));
   if(curTab!=='basic')$('hdr').querySelectorAll('select,input').forEach(e=>e.disabled=true);
 }
 function selTab(k){if(!CUR&&k!=='basic'){toast('سجّل البيانات الأساسية للموظف أولاً',1);return}curTab=k;EDITING=null;
@@ -1013,7 +1013,7 @@ async function rvSearch(){
 function rvOpen(i){
   RV=RV_ROWS[i];CUR=RV;const host=$('rv-form');ER=host;
   host.innerHTML='<div class="card"><div class="card-body">'+(g(RV,'reviewed')==='نعم'?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تمت مراجعة هذا الموظف ${g(RV,'reviewedAt')?'— '+esc(g(RV,'reviewedAt')):''}</div>`:'')+
-    renderFields(REVF,Object.assign({},rvVals(),{nid:g(RV,'nid'),empType:g(RV,'empType')||(RV.form&&RV.form.empType)||''}))+'<div id="rv-sx"></div><div class="form-actions"><button class="btn btn-primary" onclick="rvSave()">حفظ وتسجيل المراجعة</button></div></div></div>';
+    renderFields(REVF,Object.assign({},rvVals(),{nid:g(RV,'nid'),empType:''}))+'<div id="rv-sx"></div><div class="form-actions"><button class="btn btn-primary" onclick="rvSave()">حفظ وتسجيل المراجعة</button></div></div></div>';
   host.querySelectorAll('input[readonly]').forEach(e=>e.classList.add('rv-lock'));
   if(!host.dataset.b){bindForm(host,()=>REVF.concat(SX_ALL),afterRv,host);host.dataset.b=1}
   drawSx('rv-sx');
