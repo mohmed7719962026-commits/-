@@ -758,11 +758,20 @@ function pageBtns(c,n){
   [...set].sort((a,b)=>a-b).forEach(i=>{if(prev>=0&&i-prev>1)h+='<span>…</span>';h+=`<button class="btn ${i===c?'btn-primary':'btn-secondary'} btn-sm" onclick="loadQ(${i})">${i+1}</button>`;prev=i});
   return h;
 }
+async function delEmp(i){
+  const r=ROWS[i];if(!r)return;
+  if(!confirm('تحذير: سيتم حذف الموظف نهائياً مع كل سجلاته ولا يمكن التراجع.\n\n'+g(r,'name')+'\nالرقم القومي: '+g(r,'nid')+'\n\nهل أنت متأكد من الحذف؟'))return;
+  try{
+    await ref(r.nid).delete();
+    delete NIDC[r.nid];ROWS.splice(i,1);if(Q.total!=null&&Q.total>0)Q.total--;
+    renderList();toast('تم حذف الموظف — حدّث أرقام بيان المديرية لتنعكس عليه');
+  }catch(e){console.error(e);toast('تعذر الحذف: '+(e.code==='permission-denied'?'لا توجد صلاحية (راجع قواعد Firestore)':e.message),1)}
+}
 function renderList(){
   $('cnt-lbl').textContent=Q.total!=null?'عدد النتائج:':'نتائج هذه الصفحة:';
   $('cnt').textContent=Q.total!=null?Q.total:ROWS.length;
   const off=Q.page*PER;
-  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}${g(r,'reviewed')==='نعم'?' <span class="badge ok">تمت المراجعة</span>':''}${g(r,'empType')===EXT?' <span class="badge ext">من خارج المستشفى</span>':''}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${g(r,'empType')===EXT?esc([g(r,'baseFac'),g(r,'baseAdmin')].filter(Boolean).join(' — ')):'—'}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button></td></tr>`}).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
+  $('tb').innerHTML=ROWS.map((r,i)=>{const st=g(r,'status');return `<tr><td>${off+i+1}</td><td>${esc(g(r,'nid'))}${g(r,'note')?' <span class="badge red">مراجعة</span>':''}</td><td class="name">${esc(g(r,'name'))}${g(r,'reviewed')==='نعم'?' <span class="badge ok">تمت المراجعة</span>':''}${g(r,'empType')===EXT?' <span class="badge ext">من خارج المستشفى</span>':''}</td><td>${esc(g(r,'title')||g(r,'updTitle'))}</td><td>${esc(g(r,'specialty')||g(r,'updSpec'))}</td><td>${st?`<span class="pill${/^قائم بالعمل/.test(st)?'':' off'}">${esc(st)}</span>`:''}</td><td>${g(r,'empType')===EXT?esc([g(r,'baseFac'),g(r,'baseAdmin')].filter(Boolean).join(' — ')):'—'}</td><td>${esc(g(r,'phone'))}</td><td><button class="btn btn-primary btn-sm" onclick="openEmp(${i})">عرض / تعديل</button> <button class="btn btn-danger btn-sm" onclick="delEmp(${i})">حذف</button></td></tr>`}).join('')||'<tr><td colspan="9">لا توجد نتائج</td></tr>';
   let h='';
   if(Q.mode==='range')h=pageBtns(Q.page,PI.bounds.length);
   else h=`<button class="btn btn-secondary btn-sm" ${Q.page?'':'disabled'} onclick="loadQ(${Q.page-1})">→ السابق</button><span>صفحة ${Q.page+1}</span><button class="btn btn-secondary btn-sm" ${Q.more?'':'disabled'} onclick="loadQ(${Q.page+1})">التالي ←</button>`;
