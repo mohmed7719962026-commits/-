@@ -852,7 +852,7 @@ async function saveTable(base,rows,sheet,title){
 let nidTimer=null;
 function nidCheck(n){
   const box=$('nid-box');if(!box)return;clearTimeout(nidTimer);
-  if(n.length<14){box.innerHTML='';box.className='nid-box';return}
+  if(n.length<14||(CUR&&n===CUR.nid)){box.innerHTML='';box.className='nid-box';return}
   box.className='nid-box';box.innerHTML='<span class="muted">جاري التحقق من الرقم القومي…</span>';
   nidTimer=setTimeout(async()=>{
     try{
@@ -894,7 +894,6 @@ function drawBasic(){
   const v=basicVals(CUR);PF=BASIC_FIELDS.concat(SX_ALL);PA=afterBasic;
   $('panel').innerHTML=BASIC.map(([t,fs])=>`<div class="sec-title">${t}</div>`+renderFields(fs,v)).join('')+`<div id="sx"></div><div class="form-actions"><button class="btn btn-primary" onclick="saveBasic()">${CUR?'حفظ التعديلات':'حفظ البيانات الأساسية'}</button></div>`;
   if(F('nid')){F('nid').setAttribute('inputmode','numeric');F('nid').setAttribute('autocomplete','off')}
-  if(CUR&&F('nid'))F('nid').readOnly=true;
   if(CUR){const n=val('nid'),b=birthOf(n);if(b){setVal('birth',b);setVal('sex',+n[12]%2?'ذكر':'انثي');cascade(PF,'sex')}}
   drawSx();
 }
@@ -950,9 +949,18 @@ async function saveBasic(confirmed){
       await ref(o.nid).set(doc);CUR=doc;NIDC[o.nid]=doc;
       toast('تم تسجيل البيانات الأساسية للموظف بنجاح - يمكنك الآن استكمال باقي بيانات الموظف');drawEmp();
     }else{
-      doc=buildDoc(o,CUR);sxCommit(sxi,doc);
-      await ref(CUR.nid).set(doc,{merge:true});CUR=doc;NIDC[doc.nid]=doc;
-      toast('تم حفظ البيانات بنجاح');drawSx();
+      const old=CUR.nid;doc=buildDoc(o,CUR);sxCommit(sxi,doc);
+      if(o.nid!==old){
+        const ex2=await getEmp(o.nid);
+        if(ex2){F('nid').classList.add('Error');toast('الرقم القومي الجديد مسجل لموظف آخر: '+g(ex2,'name'),1);return}
+        if(!confirm('سيتم تغيير الرقم القومي من '+old+' إلى '+o.nid+'\nوينتقل سجل الموظف بكل بياناته للرقم الجديد. متابعة؟'))return;
+        doc.nid=o.nid;await ref(o.nid).set(doc);await ref(old).delete();
+        delete NIDC[old];const oi=ROWS.findIndex(r=>r.nid===old);if(oi>=0)ROWS[oi]=doc;
+        toast('تم تغيير الرقم القومي وحفظ البيانات');
+      }else{
+        await ref(CUR.nid).set(doc,{merge:true});toast('تم حفظ البيانات بنجاح');
+      }
+      CUR=doc;NIDC[doc.nid]=doc;drawSx();
     }
     const i=ROWS.findIndex(r=>r.nid===CUR.nid);if(i>=0){ROWS[i]=CUR;renderList()}
   }catch(e){console.error(e);toast('تعذر الحفظ: '+(e.code==='permission-denied'?'لا توجد صلاحية':e.message),1)}
