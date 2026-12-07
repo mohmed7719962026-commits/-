@@ -222,6 +222,19 @@ table.mp tr.tot td{background:#FFF6D8;font-weight:800}
 .navmenu{order:0;flex:1 1 auto;min-width:0}
 @media(max-width:1280px){.hbtn span{display:none}.hbtn{padding:0 11px}.hnew .lbl{display:none}.hnew{min-width:44px;font-size:20px!important;padding:0 12px!important}.hsearch{flex-basis:200px}}
 @media(max-width:900px){.brand-group{flex-wrap:wrap}.navmenu{flex:1 1 100%}}
+
+/* ===== ترتيب الشريط العلوى + وضوح الأيقونات ===== */
+.header-row{flex-wrap:wrap;row-gap:6px;padding-top:8px;padding-bottom:8px}
+.brand-group{flex:1 1 100%;flex-wrap:nowrap;gap:18px;min-width:0}
+.hbar{flex:1 1 auto;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+.navmenu{flex:1 1 100%;order:3;justify-content:flex-start;border-top:1px solid var(--mp-border);padding-top:6px}
+.hbtn{height:46px;padding:0 16px;border:1.5px solid #CBD5E1;color:#111827}
+.hbtn svg{width:26px!important;height:26px!important;stroke-width:2.3;color:var(--mp-gold-dark)}
+.hbtn:hover svg,.hbtn.on svg{color:var(--mp-gold-dark)}
+.hbtn span{display:inline!important}
+.hnew{height:46px!important}
+.hnew .lbl{display:inline!important}
+@media(max-width:700px){.hbtn span{display:none!important}.hbtn{padding:0 12px}.hnew .lbl{display:none!important}.brand-group{flex-wrap:wrap}}
 </style>
 </head><body>
 <header id="header" class="header">
@@ -531,7 +544,7 @@ otherStatus:{title:'بيانات حالات وظيفية أخرى',cols:['status
   {k:'no',l:'رقم القرار',t:'text',col:3},{k:'back',l:'تاريخ العودة',t:'date',col:3},
   {k:'period',l:'المدة',t:'text',col:3,auto:1,ro:1,ac:['from','to']},{k:'notes',l:'ملاحظات',t:'textarea',col:12}]}
 };
-const TABS=[['basic','البيانات الأساسية'],['start','البيانات عند بداية التعيين'],['degrees','الدرجات العلمية'],['secTotal','الإنتداب الكلى / الإعارة'],['fellow','الزمالة / النيابة'],['leaves','الاجازات'],['secPart','الإنتداب الجزئى / تكليف الأعمال / المأموريات'],['gradesHist','الدرجات الوظيفية'],['otherStatus','بيانات حالات وظيفية أخرى'],['view_upd','بيانات التحديث']];
+const TABS=[['basic','البيانات الأساسية']];
 const partsOf=k=>FORMS[k].parts||[Object.assign({key:k},FORMS[k])];
 
 /* ===== بيانات الرأس (المحافظة / الإدارة / المنشأة / مكان العمل) ===== */
@@ -938,13 +951,13 @@ async function saveBasic(confirmed){
 /* ---------- السجلات المتعددة (درجات علمية، إجازات …) ---------- */
 function drawRecTab(k){
   const fm=FORMS[k],parts=partsOf(k);let h=`<div class="alert">${esc(g(CUR,'name'))} — ${esc(CUR.nid)}</div>`;
-  parts.forEach(pt=>{const ed=EDITING&&EDITING.t===pt.key;
-    h+=`<div class="sec-title">${esc(pt.title||fm.title)}</div><div id="part-${pt.key}">${renderFields(pt.fields,ed?EDITING.v:{})}</div><div class="form-actions"><button class="btn btn-primary" onclick="saveRec('${pt.key}')">${ed?'حفظ التعديل':'حفظ'}</button>${ed?'<button class="btn btn-secondary" onclick="EDITING=null;drawPanel()">إلغاء</button>':''}<button class="btn btn-success" onclick="exportRecs('${pt.key}')">تصدير Excel</button></div><div id="grid-${pt.key}"></div>`});
+  parts.forEach(pt=>{
+    h+=`<div class="sec-title">${esc(pt.title||fm.title)}</div><div class="form-actions" style="margin:0 0 8px"><button class="btn btn-success" onclick="exportRecs('${pt.key}')">تصدير Excel</button></div><div id="grid-${pt.key}"></div>`});
   $('panel').innerHTML=h;PF=parts.flatMap(p=>p.fields);PA=null;parts.forEach(p=>drawGrid(p.key));
 }
 function drawGrid(t){
   const pt=PART[t],arr=recs(t),lab={};pt.fields.forEach(f=>{if(f.k)lab[f.k]=f.l});
-  $('grid-'+t).innerHTML=`<div class="sec-title" style="margin-top:18px">السجلات المسجلة (${arr.length})</div><div class="table-responsive table-card"><table><thead><tr><th>م</th>${pt.cols.map(c=>`<th>${esc(lab[c]||c)}</th>`).join('')}<th></th></tr></thead><tbody>`+(arr.map((o,i)=>`<tr><td>${i+1}</td>${pt.cols.map(c=>`<td>${c==='cut'?(o.cut?'نعم':'لا'):esc(o[c]||'')}</td>`).join('')}<td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" onclick="editRec('${t}',${i})">تعديل</button> <button class="btn btn-danger btn-sm" onclick="delRec('${t}',${i})">حذف</button></td></tr>`).join('')||`<tr><td colspan="${pt.cols.length+2}">لا توجد بيانات مسجلة</td></tr>`)+'</tbody></table></div>';
+  $('grid-'+t).innerHTML=`<div class="sec-title" style="margin-top:18px">السجلات المسجلة (${arr.length})</div><div class="table-responsive table-card"><table><thead><tr><th>م</th>${pt.cols.map(c=>`<th>${esc(lab[c]||c)}</th>`).join('')}<th></th></tr></thead><tbody>`+(arr.map((o,i)=>`<tr><td>${i+1}</td>${pt.cols.map(c=>`<td>${c==='cut'?(o.cut?'نعم':'لا'):esc(o[c]||'')}</td>`).join('')}<td style="white-space:nowrap"><button class="btn btn-danger btn-sm" onclick="delRec('${t}',${i})">حذف</button></td></tr>`).join('')||`<tr><td colspan="${pt.cols.length+2}">لا توجد بيانات مسجلة</td></tr>`)+'</tbody></table></div>';
 }
 async function saveRec(t){
   ER=$('emp');const pt=PART[t],fields=pt.fields.filter(f=>f.k);
