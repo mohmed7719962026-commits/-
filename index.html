@@ -319,7 +319,7 @@ td.name{font-size:15.5px}
 </head><body>
 <header id="header" class="header">
   <div class="container header-row">
-    <div class="brand-group"><a href="#" class="logo" onclick="go('form');return false"><span class="logo-mark">MP</span><span><span class="sitename">Man <span class="gold">Power</span></span><small>مستشفى سوهاج العام</small></span></a>
+    <div class="brand-group"><a href="#" class="logo" onclick="EDITMODE=null;go('form');return false"><span class="logo-mark">MP</span><span><span class="sitename">Man <span class="gold">Power</span></span><small>مستشفى سوهاج العام</small></span></a>
     <div class="hbar">
       <button id="n-mp" class="hbtn" onclick="go('mp')" title="بيان المديرية" aria-label="بيان المديرية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>بيان المديرية</span></button>
       <div class="menu-wrap hmenu">
@@ -330,8 +330,10 @@ td.name{font-size:15.5px}
           <a onclick="pick('part')">بحث جزئي</a>
           <a onclick="pick('sec')">بحث الانتداب والإعارة</a>
           <a onclick="pick('res')">بحث النيابة والزمالة</a>
+          <a onclick="pick('deg')">بحث الدرجات العلمية</a>
         </div></div>
-      <button id="n-edit" class="hbtn" onclick="openEditPage()" title="استلام / إخلاء" aria-label="استلام / إخلاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>استلام / إخلاء</span></button>
+      <button id="n-recv" class="hbtn" onclick="openEditPage('rec')" title="الاستلام" aria-label="الاستلام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/></svg><span>الاستلام</span></button>
+      <button id="n-evac" class="hbtn" onclick="openEditPage('evac')" title="الإخلاء" aria-label="الإخلاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v6a2 2 0 002 2h12a2 2 0 002-2v-6"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/></svg><span>الإخلاء</span></button>
       <button id="n-rev" class="hbtn" onclick="openReview()" title="مراجعة البيانات" aria-label="مراجعة البيانات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>مراجعة البيانات</span></button>
       <button class="btn btn-primary hnew" onclick="newEmp()" title="تسجيل موظف جديد">+<span class="lbl"> تسجيل موظف جديد</span></button>
     </div>
@@ -349,13 +351,12 @@ td.name{font-size:15.5px}
     <div class="w3layouts_header"><h2>تسجيل بيانات <span>الموظفين</span></h2><hr></div>
     
     <section class="card search-card hidden" id="edit-card">
-      <div class="card-head"><span class="ico">✏️</span>استلام / إخلاء — ابحث عن الموظف ثم اضغط «عرض / تعديل» وحدّد استلام أو إخلاء<button class="btn btn-secondary btn-sm" style="margin-right:auto" onclick="document.getElementById('edit-card').classList.add('hidden')">إخفاء</button></div>
+      <div class="card-head"><span class="ico">✏️</span><span id="edit-ttl">الاستلام — ابحث عن الموظف ثم اضغط «عرض / تعديل»</span><button class="btn btn-secondary btn-sm" style="margin-right:auto" onclick="document.getElementById('edit-card').classList.add('hidden')">إخفاء</button></div>
       <div class="card-body">
         <div class="row">
           <div class="col-md-3"><label>الرقم القومي</label><input id="ed-nid" class="form-control" maxlength="14" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="14 رقم" onkeydown="if(event.key==='Enter')runEdit()"></div>
           <div class="col-md-3"><label>الاسم</label><input id="ed-name" class="form-control" placeholder="الاسم أو جزء منه" onkeydown="if(event.key==='Enter')runEdit()"></div>
           <div class="col-md-3"><label>التخصص</label><select id="ed-spec" class="form-control"></select></div>
-          <div class="col-md-3"><label>النوع</label><select id="ed-type" class="form-control"><option value="">الكل</option><option value="تابع للمستشفى">من داخل المستشفى</option><option value="من خارج المستشفى">من خارج المستشفى</option></select></div>
           <div class="col-md-3"><label>حالة الموظف</label><select id="ed-status" class="form-control"></select></div>
         </div>
         <div class="search-actions"><button class="btn btn-primary" onclick="runEdit()">بحث</button><button class="btn btn-secondary" onclick="clearEdit()">مسح</button></div>
@@ -369,6 +370,17 @@ td.name{font-size:15.5px}
           <button class="btn btn-primary" onclick="runSearch()">بحث</button>
           <button class="btn btn-success" onclick="exportFull(true)" title="كل بيانات الموظف + الدرجات العلمية + الحركات بالترتيب بتواريخها">Export to Excel</button>
           <button class="btn btn-secondary" onclick="clearSearch()">مسح</button>
+        </div>
+      </div>
+    </section>
+    <section class="card search-card hidden" id="deg-card">
+      <div class="card-head"><span class="ico">🎓</span>بيانات البحث (الدرجات العلمية)<button class="btn btn-secondary btn-sm" style="margin-right:auto" onclick="document.getElementById('deg-card').classList.add('hidden')">إخفاء</button></div>
+      <div class="card-body">
+        <div id="dform"></div>
+        <div class="search-actions">
+          <button class="btn btn-primary" onclick="runDegSearch()">بحث</button>
+          <button class="btn btn-success" onclick="exportFull('deg')" title="كل بيانات الموظف + الدرجات العلمية + الحركات بالترتيب بتواريخها">Export to Excel</button>
+          <button class="btn btn-secondary" onclick="clearDeg()">مسح</button>
         </div>
       </div>
     </section>
@@ -683,8 +695,7 @@ const partsOf=k=>FORMS[k].parts||[Object.assign({key:k},FORMS[k])];
 const HEADER=[
   {k:'tgov',l:'المحافظة',t:'select',o:()=>['سوهاج'],req:1,col:2},
   {k:'tadmin',l:'الإدارة',t:'text',ph:'اكتب الإدارة يدوياً',col:3},
-  {k:'tfac',l:'وحدة / مستشفى',t:'select',o:()=>['مستشفى سوهاج العام'],col:4},
-  {k:'empType',l:'تبعية الموظف (اختيار إجباري)',t:'select',o:[INT,EXT],req:1,col:3}];
+  {k:'tfac',l:'وحدة / مستشفى',t:'select',o:()=>['مستشفى سوهاج العام'],col:4}];
 /* ===== البيانات الأساسية ===== */
 const BASIC=[
  ['ملاحظات',[{k:'notes',l:'ملاحظات',t:'textarea',col:12}]],
@@ -704,9 +715,9 @@ const BASIC=[
   {k:'capacity',l:'صفة الموظف',t:'select',o:'capacity',req:1,col:3},
   {k:'hireDate',l:'تاريخ التعيين/التعاقد',t:'date',req:1,col:3},{k:'decNo',l:'رقم القرار',t:'text',col:3},{k:'decYear',l:'سنة القرار',t:'text',col:3,ml:4,ph:'ادخل سنة مثال:2014'},
   {k:'receiptHire',l:'تاريخ استلام العمل عند التعيين',t:'date',req:1,col:3},{k:'receiptFac',l:'تاريخ استلام العمل بالمنشأة',t:'date',col:3},
-  {k:'status',l:'حالة الموظف — الاستلام',t:'select',o:v=>notEvac(v('capacity')?(L.capStatus[v('capacity')]||[]):allStatuses()),p:['capacity'],need:false,req:1,col:3,show:v=>!v('evac')},
-  {k:'evac',l:'الإخلاء — حالة الموظف',t:'select',o:v=>(v('capacity')?(L.capStatus[v('capacity')]||[]):allStatuses()).filter(s=>EVAC_ST.includes(s)),p:['capacity'],need:false,col:3},
-  {k:'evacDate',l:'تاريخ الإخلاء',t:'date',req:1,col:3,show:v=>v('evac')},
+  {k:'status',l:'حالة الموظف — الاستلام',t:'select',o:v=>notEvac(v('capacity')?(L.capStatus[v('capacity')]||[]):allStatuses()),p:['capacity'],need:false,req:1,col:3,show:v=>EDITMODE==='rec'||(!v('evac')&&EDITMODE!=='evac')},
+  {k:'evac',l:'الإخلاء — حالة الموظف',t:'select',o:v=>(v('capacity')?(L.capStatus[v('capacity')]||[]):allStatuses()).filter(s=>EVAC_ST.includes(s)),p:['capacity'],need:false,get req(){return EDITMODE==='evac'?1:0},col:3,show:()=>EDITMODE!=='rec'},
+  {k:'evacDate',l:'تاريخ الإخلاء',t:'date',req:1,col:3,show:v=>v('evac')&&EDITMODE!=='rec'},
   ...groupChain('',3),
   {k:'moveTo',l:'الوزارة أو الهيئة المنقول إليها',t:'text',req:1,col:3,ph:'اكتب اسم الوزارة أو الهيئة',show:v=>v('evac')===ST_MOVE},
   {k:'secPlace',l:'مكان الانتداب أو الإعارة',t:'text',req:1,col:3,ph:'اكتب الوزارة / الجهة المنتدب أو المعار إليها',show:v=>v('status')===ST_MINISTRY},
@@ -725,19 +736,22 @@ const BASIC_FIELDS=BASIC.flatMap(s=>s[1]);
 /* ===== حالة الموظف تستلزم تسجيل بيانات (إجازة / نيابة / زمالة / انتداب) ===== */
 const SX_DEF={leaves:{k:'leaves',n:'الإجازة'},fel:{k:'fellow',n:'النيابة',type:'نيابة'},zml:{k:'fellow',n:'الزمالة',type:'زمالة'},sec:{k:'secTotal',n:'الإنتداب/الإعارة'},part:{k:'secPart',n:'الإنتداب الجزئى',type:'انتداب جزئى'}};
 const SX_KINDS=s=>{s=s||'';return s==='أجازة'?[SX_DEF.leaves]:s==='نيابة'?[SX_DEF.fel]:s==='زمالة'?[SX_DEF.zml]:s===ST_PART?[SX_DEF.part]:s===ST_FELPART?[SX_DEF.fel,SX_DEF.part]:/^منتدب/.test(s)?[SX_DEF.sec]:[]};
+const evOf=()=>(EDITMODE==='rec'&&ER&&ER.id!=='rv-form')?'':val('evac');
 const SX_PRE={leaves:'xl_',fellow:'xf_',secTotal:'xs_',secPart:'xp_'};
 const SX_MK={leaves:leavesF,fellow:fellowF,secTotal:secTotalF,secPart:secPartF};
 const SX_SKIP=['period','cut','cutNo','cutDt','cutFrom','cutTo'];
 function sxFields(kind){const P=SX_PRE[kind];return SX_MK[kind](P).filter(f=>f.t==='sec'||(f.k&&!SX_SKIP.includes(f.k.slice(P.length)))).map(f=>{const c=Object.assign({},f);delete c.show;return c})}
 const SX_ALL=['leaves','fellow','secTotal','secPart'].flatMap(sxFields);
+/* فى شاشة مراجعة البيانات: تواريخ الإجازة / النيابة / الزمالة / الانتداب اختيارية */
+const sxView=(kind,rv)=>sxFields(kind).map(f=>rv&&f.t==='date'?Object.assign({},f,{req:0,l:f.l+' (اختياري)'}):f);
 const recs=(k)=>((CUR&&CUR.rec&&CUR.rec[k])||[]);
 function sxSatisfied(info){if(!CUR||!info)return false;const a=recs(info.k);return info.type?a.some(r=>r.type===info.type):a.length>0}
-function sxActive(){return SX_KINDS(val('evac')||val('status')).filter(i=>!sxSatisfied(i))}
-function drawSx(hid){const host=$(hid||'sx');if(!host)return;const st=val('evac')||val('status'),infos=SX_KINDS(st);
+function sxActive(){return SX_KINDS(evOf()||val('status')).filter(i=>!sxSatisfied(i))}
+function drawSx(hid){const host=$(hid||'sx');if(!host)return;const st=evOf()||val('status'),infos=SX_KINDS(st);
   const key=st+'|'+infos.map(i=>sxSatisfied(i)?1:0).join('')+'|'+(val('empType')||'');if(host.dataset.key===key)return;host.dataset.key=key;
   host.innerHTML=infos.map(info=>sxSatisfied(info)?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تم تسجيل بيانات ${info.n} لهذا الموظف مسبقاً</div>`
-    :`<div class="sec-title" style="color:#B91C1C">بيانات ${info.n} مطلوبة لحالة «${esc(st)}» — لا يتم الحفظ بدونها</div>`+renderFields(sxFields(info.k),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
-function sxCheck(infos){for(const info of (infos||[])){const fs=sxFields(info.k);if(!checkReq(fs))return false;
+    :`<div class="sec-title" style="color:#B91C1C">بيانات ${info.n} مطلوبة لحالة «${esc(st)}» — لا يتم الحفظ بدونها</div>`+renderFields(sxView(info.k,host.id==='rv-sx'),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
+function sxCheck(infos){for(const info of (infos||[])){const fs=sxView(info.k,ER&&ER.id==='rv-form');if(!checkReq(fs))return false;
   const P=SX_PRE[info.k],fr=val(P+'from'),to=val(P+'to');
   if(fr&&to&&pD(to)<pD(fr)){F(P+'to').classList.add('Error');toast('يجب أن يكون تاريخ النهاية أكبر من تاريخ البداية',1);return false}
   if(info.type&&val(P+'type')!==info.type){toast('نوع السجل يجب أن يكون «'+info.type+'» ليتوافق مع حالة الموظف',1);return false}}return true}
@@ -807,9 +821,17 @@ const SF=[
  {k:'ef',l:'تاريخ إنهاء الخدمة من',t:'date',col:3},{k:'et',l:'إلى',t:'date',col:3},
  {k:'affil',l:'تبعية الدرجة',t:'select',o:'affil',col:3},
  {k:'grade',l:'الدرجة الوظيفية',t:'select',o:v=>L.affilGrades[v('affil')]||[],p:['affil'],col:3},
- {k:'gf',l:'تاريخ الحصول عليها من',t:'date',col:3},{k:'gt',l:'إلى',t:'date',col:3},
- {k:'deg',l:'الدرجة العلمية (يظهر الحاصلون على درجات علمية فقط)',t:'select',o:()=>[DEG_ANY].concat(listOf('sci')),col:6}];
+ {k:'gf',l:'تاريخ الحصول عليها من',t:'date',col:3},{k:'gt',l:'إلى',t:'date',col:3}];
 const DEG_ANY='أي درجة علمية';
+/* نموذج بحث الدرجات العلمية (كارت مستقل — مش جزء من البحث المتقدم) */
+const DF=[
+ {k:'nid',l:'الرقم القومي',t:'text',col:3,ml:14},{k:'name',l:'الاسم',t:'text',col:3},
+ {k:'deg',l:'الدرجة العلمية',t:'select',o:()=>listOf('sci'),col:3},
+ {k:'dspec',l:'تخصص الدرجة',t:'select',o:()=>specFor(),col:3},
+ {k:'dsrc',l:'مصدر المؤهل',t:'select',o:'qsrc',col:3},
+ {k:'dfrom',l:'جهة الحصول عليها',t:'text',ph:'اكتب اسم الجهة أو جزء منه',col:6},
+ {k:'dyear',l:'سنة الحصول عليها',t:'text',ml:4,ph:'مثال: 2014',col:3}];
+let EDITMODE=null;
 const EQ=[['insNo','insNo'],['gov','gov'],['admin','admin'],['fac','facility'],['qualLevel','qualLevel'],['qual','qual'],['capacity','capacity'],['group','jobGroup'],['type','jobType'],['title','title'],['affil','gradeAffil'],['grade','grade'],['status','status']];
 let PARTIAL=false,SCOPE=null;
 function buildFilters(v){
@@ -820,7 +842,10 @@ function buildFilters(v){
   if(v.specialty){const vs=specVariants(v.specialty);f.push(vs.length<=10?{t:'in',f:'specialty',vals:vs}:{t:'fn',client:1,k:'sp:'+v.specialty,fn:d=>vs.includes(g(d,'specialty'))})}
   if(v.empType)f.push(v.empType===EXT?{t:'eq',f:'empType',v:EXT}:{t:'emp',client:1});
   if(v.baseFac)f.push({t:'eq',f:'baseFac',v:v.baseFac});
-  if(v.deg){const dv=v.deg;f.push({t:'fn',client:1,k:'deg:'+dv,fn:d=>{const a=((d.rec||{}).degrees)||[];return dv===DEG_ANY?a.length>0:a.some(x=>String(x.sci||'')===dv)}})}
+  if(v.deg||v.dspec||v.dsrc||v.dfrom||v.dyear){
+    const dv=v.deg||'',sv=v.dspec?specVariants(v.dspec):null,sc=v.dsrc||'',fr=norm(v.dfrom||''),yr=String(v.dyear||'').replace(/\D/g,'');
+    f.push({t:'fn',client:1,k:'deg:'+[dv,v.dspec||'',sc,fr,yr].join('|'),fn:d=>{const a=((d.rec||{}).degrees)||[];
+      return a.some(x=>(!dv||dv===DEG_ANY||String(x.sci||'')===dv)&&(!sv||sv.includes(String(x.spec||'')))&&(!sc||String(x.src||'')===sc)&&(!fr||norm(String(x.from||'')).includes(fr))&&(!yr||String(x.year||'').replace(/\D/g,'')===yr))}})}
   [['rf','rt','receiptDate'],['ef','et','endDate'],['gf','gt','gradeDate']].forEach(([a,b,c])=>{const x=pD(v[a]),y=pD(v[b]);if(x||y)f.push({t:'rng',f:c,a:x,b:y,client:1})});
   return f;
 }
@@ -916,6 +941,7 @@ async function delEmp(i){
   if(!confirm('تحذير: سيتم حذف الموظف نهائياً مع كل سجلاته ولا يمكن التراجع.\n\n'+g(r,'name')+'\nالرقم القومي: '+g(r,'nid')+'\n\nهل أنت متأكد من الحذف؟'))return;
   try{
     await ref(r.nid).delete();
+    MPLIVE.docs.delete(r.nid);mpSchedule();
     delete NIDC[r.nid];ROWS.splice(i,1);if(Q.total!=null&&Q.total>0)Q.total--;
     renderList();toast('تم حذف الموظف — وبيان المديرية يتحدث تلقائياً');
   }catch(e){console.error(e);toast('تعذر الحذف: '+(e.code==='permission-denied'?'لا توجد صلاحية (راجع قواعد Firestore)':e.message),1)}
@@ -994,7 +1020,7 @@ async function saveBook(base,sheets){
 }
 async function exportFull(useForm){
   if(!db)return;
-  const F=useForm?curFilters():(Q.F||[]);
+  const F=useForm==='deg'?degFilters():useForm?curFilters():(Q.F||[]);
   toast('جاري تجهيز الملف الكامل… قد يستغرق بعض الوقت');
   Q.srvAll=true;const docs=[];let after=null,guard=0;
   try{while(guard++<300){const r=await fetchPage(F,after,300);r.docs.forEach(d=>docs.push(d.data()));if(!r.more||!r.last)break;after=r.last}}
@@ -1099,7 +1125,7 @@ async function openNid(n){const d=await getEmp(n);if(d){CUR=d;curTab='basic';sho
 const PART={};Object.keys(FORMS).forEach(k=>partsOf(k).forEach(p=>PART[p.key]=p));
 let PF=[],PA=null;
 function toForm(){if($('v-form').classList.contains('hidden'))go('form');if(!$('emp').classList.contains('hidden'))closeEmp()}
-function newEmp(){toForm();CUR=null;curTab='basic';EDITING=null;showEmp()}
+function newEmp(){EDITMODE=null;toForm();CUR=null;curTab='basic';EDITING=null;showEmp()}
 function openEmp(i){CUR=ROWS[i];curTab='basic';EDITING=null;showEmp()}
 function showEmp(){$('top').classList.add('hidden');$('list').classList.add('hidden');$('emp').classList.remove('hidden');drawEmp();window.scrollTo(0,0)}
 function closeEmp(){CUR=null;EDITING=null;$('emp').classList.add('hidden');$('top').classList.remove('hidden');$('list').classList.remove('hidden');window.scrollTo(0,0)}
@@ -1152,7 +1178,7 @@ function afterBasic(e,type){
   if(k==='status'||k==='evac')drawSx();
 }
 function showNewReview(o){
-  const rows=[['الرقم القومي','nid'],['اسم الموظف','name'],['تاريخ الميلاد','birth'],['النوع','sex'],['تبعية الموظف','empType'],['المجموعة الوظيفية','group'],['المجموعة النوعية','type'],['المسمى الوظيفى','title'],['تاريخ التعيين / التعاقد','hireDate'],['تاريخ استلام العمل','receiptHire'],['الدرجة الوظيفية','grade'],['تاريخ الدرجة','gradeDate'],['التخصص','specialty'],['حالة الموظف','status'],['الوزارة / الهيئة المنقول إليها','moveTo'],['مكان الانتداب / الإعارة','secPlace'],['ملاحظات','notes']];
+  const rows=[['الرقم القومي','nid'],['اسم الموظف','name'],['تاريخ الميلاد','birth'],['النوع','sex'],['المجموعة الوظيفية','group'],['المجموعة النوعية','type'],['المسمى الوظيفى','title'],['تاريخ التعيين / التعاقد','hireDate'],['تاريخ استلام العمل','receiptHire'],['الدرجة الوظيفية','grade'],['تاريخ الدرجة','gradeDate'],['التخصص','specialty'],['حالة الموظف','status'],['الوزارة / الهيئة المنقول إليها','moveTo'],['مكان الانتداب / الإعارة','secPlace'],['ملاحظات','notes']];
   openModal(`<h3>مراجعة البيانات قبل الحفظ</h3><p class="muted">راجع البيانات ثم اضغط «تمت المراجعة — حفظ». يمكنك الرجوع للتعديل.</p>
   <div class="table-responsive table-card"><table><tbody>${rows.filter(([l,k])=>o[k]).map(([l,k])=>`<tr><th style="width:38%">${l}</th><td>${esc(o[k])}</td></tr>`).join('')}</tbody></table></div>
   <div class="choice" style="margin-top:12px"><button class="btn btn-primary" onclick="closeModal();saveBasic(true)">تمت المراجعة — حفظ</button><button class="btn btn-secondary" onclick="closeModal()">رجوع للتعديل</button></div>`);
@@ -1162,6 +1188,8 @@ async function saveBasic(confirmed){
   if(!checkReq(fields))return;
   const sxi=sxActive();if(!sxCheck(sxi))return;
   const o=readForm(fields);
+  if(EDITMODE==='rec'){o.evac='';o.evacDate=''}
+  o.empType=(CUR&&g(CUR,'empType'))||INT;
   if(o.evac){o.status=o.evac;o.handover='إخلاء'}else{o.evac='';o.evacDate='';o.handover='استلام'}
   if(o.empType!==EXT){o.baseGov=o.baseSect=o.baseAdmin=o.baseFac=''}
   if(!/^[\p{L}\p{M}\s]+$/u.test(o.name)){F('name').classList.add('Error');toast('اسم الموظف يجب أن يكون حروفاً فقط (بدون أرقام أو رموز)',1);return}
@@ -1172,13 +1200,13 @@ async function saveBasic(confirmed){
   if(o.status!==ST_MOVE)o.moveTo='';if(o.status!==ST_MINISTRY)o.secPlace='';
   const a=pD(o.birth);if(a){const age=(Date.now()-a)/31557600000;if(age<18||age>95){F('birth').classList.add('Error');toast('لابد ان يكون السن اكبر من 18 واقل من 95',1);return}}
   try{
-    let doc;
+    let doc,msg='';
     if(!CUR){
       const ex=await getEmp(o.nid);
       if(ex){NIDC[o.nid]=ex;F('nid').classList.add('Error');toast('هذا الرقم القومي مسجل بالفعل - لا يمكن تكراره',1);if(confirm('الرقم القومي مسجل لموظف: '+g(ex,'name')+'\nهل تريد فتح بياناته؟')){CUR=ex;showEmp()}return}
       doc=buildDoc(o,null);doc.nid=o.nid;doc.rec={};doc.moves=nextMoves(null,o);sxCommit(sxi,doc);
       await ref(o.nid).set(doc);CUR=doc;NIDC[o.nid]=doc;
-      toast('تم حفظ البيانات — راجعها ثم اضغط «حفظ وتسجيل المراجعة»');
+      msg='تم حفظ البيانات — راجعها ثم اضغط «حفظ وتسجيل المراجعة»';
     }else{
       const old=CUR.nid;doc=buildDoc(o,CUR);doc.moves=nextMoves(CUR,o);sxCommit(sxi,doc);
       if(o.nid!==old){
@@ -1186,13 +1214,14 @@ async function saveBasic(confirmed){
         if(ex2){F('nid').classList.add('Error');toast('الرقم القومي الجديد مسجل لموظف آخر: '+g(ex2,'name'),1);return}
         if(!confirm('سيتم تغيير الرقم القومي من '+old+' إلى '+o.nid+'\nوينتقل سجل الموظف بكل بياناته للرقم الجديد. متابعة؟'))return;
         doc.nid=o.nid;await ref(o.nid).set(doc);await ref(old).delete();
-        delete NIDC[old];const oi=ROWS.findIndex(r=>r.nid===old);if(oi>=0)ROWS[oi]=doc;
-        toast('تم تغيير الرقم القومي وحفظ البيانات');
+        delete NIDC[old];MPLIVE.docs.delete(old);const oi=ROWS.findIndex(r=>r.nid===old);if(oi>=0)ROWS[oi]=doc;
+        msg='تم تغيير الرقم القومي وحفظ البيانات';
       }else{
-        await ref(CUR.nid).set(doc,{merge:true});toast('تم حفظ البيانات بنجاح');
+        await ref(CUR.nid).set(doc,{merge:true});msg='تم حفظ البيانات بنجاح';
       }
       CUR=doc;NIDC[doc.nid]=doc;drawSx();
     }
+    MPLIVE.docs.set(CUR.nid,CUR);mpSchedule();toast(msg+mpWhere(CUR));
     const i=ROWS.findIndex(r=>r.nid===CUR.nid);if(i>=0){ROWS[i]=CUR;renderList()}
     goReview(CUR.nid);
   }catch(e){console.error(e);toast('تعذر الحفظ: '+(e.code==='permission-denied'?'لا توجد صلاحية':e.message),1)}
@@ -1215,12 +1244,12 @@ async function saveRec(t){
   const o=readForm(active);
   if(o.from&&o.to&&pD(o.to)<pD(o.from)){F('to').classList.add('Error');toast('يجب أن يكون تاريخ النهاية أكبر من تاريخ البداية',1);return}
   const arr=recs(t).slice();if(EDITING&&EDITING.t===t)arr[EDITING.i]=o;else arr.push(o);
-  try{await ref(CUR.nid).set({rec:{[t]:arr}},{merge:true});CUR.rec=Object.assign({},CUR.rec||{},{[t]:arr});EDITING=null;toast('تم حفظ البيانات بنجاح');drawPanel()}
+  try{await ref(CUR.nid).set({rec:{[t]:arr}},{merge:true});CUR.rec=Object.assign({},CUR.rec||{},{[t]:arr});MPLIVE.docs.set(CUR.nid,CUR);mpSchedule();EDITING=null;toast('تم حفظ البيانات بنجاح'+mpWhere(CUR));drawPanel()}
   catch(e){toast('تعذر الحفظ: '+e.message,1)}
 }
 function editRec(t,i){EDITING={t,i,v:recs(t)[i]};drawPanel();window.scrollTo({top:0,behavior:'smooth'})}
 async function delRec(t,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;const arr=recs(t).slice();arr.splice(i,1);
-  try{await ref(CUR.nid).set({rec:{[t]:arr}},{merge:true});CUR.rec=Object.assign({},CUR.rec||{},{[t]:arr});drawPanel();toast('تم حذف السجل')}catch(e){toast('تعذر الحذف: '+e.message,1)}}
+  try{await ref(CUR.nid).set({rec:{[t]:arr}},{merge:true});CUR.rec=Object.assign({},CUR.rec||{},{[t]:arr});MPLIVE.docs.set(CUR.nid,CUR);mpSchedule();drawPanel();toast('تم حذف السجل'+mpWhere(CUR))}catch(e){toast('تعذر الحذف: '+e.message,1)}}
 function exportRecs(t){const pt=PART[t],fs=pt.fields.filter(f=>f.k),arr=recs(t);if(!arr.length){toast('لا توجد بيانات للتصدير',1);return}
   saveTable(`${t}_${CUR.nid}`,[['الرقم القومي','الاسم',...fs.map(f=>f.l),'ملاحظات','تمت المراجعة']].concat(arr.map(o=>[CUR.nid,g(CUR,'name'),...fs.map(f=>f.k==='cut'?(o.cut?'نعم':'لا'):o[f.k]||''),g(CUR,'notes')||g(CUR.form,'notes'),g(CUR,'reviewed')==='نعم'?'نعم':'لا'])),pt.title,pt.title)}
 function drawUpd(){
@@ -1262,7 +1291,6 @@ const REVF=[
   {k:'nid',l:'الرقم القومي',t:'text',ro:1,col:4},{k:'name',l:'اسم الموظف',t:'text',ro:1,col:8},
   {k:'hireDate',l:'تاريخ التعيين/التعاقد (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptHire',l:'تاريخ استلام العمل عند التعيين (لا يمكن تعديله)',t:'date',ro:1,col:4},{k:'receiptFac',l:'تاريخ استلام العمل بالمنشأة (لا يمكن تعديله)',t:'date',ro:1,col:4},
   {k:'group',l:'المجموعة الوظيفية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'type',l:'المجموعة النوعية (لا يمكن تعديلها)',t:'text',ro:1,col:4},{k:'title',l:'المسمى الوظيفى',t:'select',o:()=>{const v=rvVals();return titlesFor(v.group,v.type)},req:1,col:4},
-  {k:'empType',l:'تبعية الموظف (اختيار إجباري)',t:'select',o:[INT,EXT],req:1,col:4},
   {k:'status',l:'حالة الموظف — الاستلام',t:'select',o:()=>{const c=rvVals().capacity;return notEvac(c?(L.capStatus[c]||[]):allStatuses())},req:1,col:4,show:v=>!v('evac')},
   {k:'evac',l:'الإخلاء — حالة الموظف',t:'select',o:()=>{const c=rvVals().capacity;return (c?(L.capStatus[c]||[]):allStatuses()).filter(s=>EVAC_ST.includes(s))},col:4},
   {k:'evacDate',l:'تاريخ الإخلاء',t:'date',req:1,col:4,show:v=>v('evac')},
@@ -1315,6 +1343,7 @@ function afterRv(e,type){
 async function rvSave(){
   ER=$('rv-form');if(!RV)return;const fs=REVF.filter(f=>RV_EDIT.includes(f.k));
   if(!checkReq(fs))return;const o=readForm(fs);
+  o.empType=g(RV,'empType')||INT;
   if(o.evac){o.status=o.evac;o.handover='إخلاء'}else{o.evac='';o.evacDate='';o.handover='استلام'}
   if(o.gradeDate&&!pD(o.gradeDate)){F('gradeDate').classList.add('Error');toast('تاريخ الدرجة غير صحيح — استخدم التقويم أو الصيغة 01-12-2014',1);return}
   if(o.status!==ST_MOVE)o.moveTo='';if(o.status!==ST_MINISTRY)o.secPlace='';
@@ -1325,9 +1354,9 @@ async function rvSave(){
   const form=Object.assign({},RV.form||{},{title:o.title,empType:o.empType,baseGov:o.baseGov,baseSect:o.baseSect,baseAdmin:o.baseAdmin,baseFac:o.baseFac,status:o.status,evac:o.evac,evacDate:o.evacDate,handover:o.handover,moveTo:o.moveTo,secPlace:o.secPlace,grade:o.grade,gradeDate:o.gradeDate,specialty:o.specialty,notes:o.notes});
   try{
     await ref(RV.nid).set(Object.assign({},upd,{form}),{merge:true});
-    Object.assign(RV,upd,{form});NIDC[RV.nid]=RV;
+    Object.assign(RV,upd,{form});NIDC[RV.nid]=RV;MPLIVE.docs.set(RV.nid,RV);mpSchedule();
     const i=ROWS.findIndex(r=>r.nid===RV.nid);if(i>=0){ROWS[i]=RV;renderList()}
-    toast('تم حفظ التعديلات وتسجيل «تمت المراجعة»');const k=RV_ROWS.indexOf(RV);rvOpen(k>=0?k:0);
+    toast('تم حفظ التعديلات وتسجيل «تمت المراجعة»'+mpWhere(RV));const k=RV_ROWS.indexOf(RV);rvOpen(k>=0?k:0);
   }catch(e){console.error(e);toast('تعذر الحفظ: '+(e.code==='permission-denied'?'لا توجد صلاحية':e.message),1)}
 }
 /* ============ البدء والدخول ============ */
@@ -1386,6 +1415,9 @@ async function startApp(){
   const sf=$('sform');sf.innerHTML=renderFields(SF,{body:ALLBODY});
   bindForm(sf,SF,(e,t)=>{if(t==='input'&&e.dataset.f==='nid'){const n=e.value.replace(/\D/g,'');if(e.value!==n)e.value=n}},sf);
   sf.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();runSearch()}});
+  const df=$('dform');df.innerHTML=renderFields(DF,{});
+  bindForm(df,DF,(e,t)=>{if(t==='input'&&e.dataset.f==='nid'){const n=e.value.replace(/\D/g,'');if(e.value!==n)e.value=n}},df);
+  df.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();runDegSearch()}});
   let err='';
   try{await tmo(runSearch(),25000,'انتهت مهلة تحميل البيانات — تحقق من الإنترنت أو من قواعد Firestore')}catch(e){err=e.message}
   if(err)$('tb').innerHTML=`<tr><td colspan="9" style="color:#c82333">${esc(err)}</td></tr>`;
@@ -1408,20 +1440,28 @@ function openModal(h){$('modal-body').innerHTML=h;$('modal').classList.remove('h
 function closeModal(){$('modal').classList.add('hidden')}
 function scopeF(ext){return ext?[{t:'eq',f:'empType',v:EXT}]:[{t:'emp',client:1}]}
 function goList(){closeEmp&&$('emp').classList.contains('hidden')||closeEmp();go('form');setTimeout(()=>$('list').scrollIntoView({behavior:'smooth'}),50)}
-function hideCards(){['adv-card','edit-card'].forEach(x=>$(x).classList.add('hidden'))}
+function hideCards(){['adv-card','deg-card','edit-card'].forEach(x=>$(x).classList.add('hidden'))}
 function setTitle(t){const mt=$('mode-title');if(mt){mt.textContent=t||'';$('mode-box').classList.toggle('hidden',!t)}}
 function pick(k){
-  $('smenu').classList.remove('open');PARTIAL=false;SCOPE=null;
+  $('smenu').classList.remove('open');PARTIAL=false;SCOPE=null;EDITMODE=null;
   if(k==='actual'){toForm();hideCards();
     const tt='القوة الفعلية — القائمون بالعمل (كل الوقت أو 65%) + النيابة والزمالة والمنتدبون من خارج المستشفى — يمكنك اختيار قسم / تخصص معين ثم «بحث»';
     SCOPE={F:[{t:'in',f:'status',vals:uniq(ACTIVE_ST.concat(['نيابة','زمالة',ST_FELPART],SEC_ST))},{t:'act',client:1}],title:tt};
     const sf=$('sform');ER=sf;sf.innerHTML=renderFields(SF,{body:ALLBODY});
     $('adv-card').classList.remove('hidden');runSearch(null,tt);$('adv-card').scrollIntoView({behavior:'smooth'});return}
+  if(k==='deg'){toForm();hideCards();
+    ER=$('dform');$('dform').innerHTML=renderFields(DF,{});
+    $('deg-card').classList.remove('hidden');runDegSearch();$('deg-card').scrollIntoView({behavior:'smooth'});return}
   if(k==='part'){toForm();hideCards();PARTIAL=true;const tt='بحث جزئي — الموظفون المنتدبون انتداباً جزئياً فقط';SCOPE={F:[{t:'fn',client:1,k:'partsec',fn:d=>/جزئي/.test(g(d,'status'))||(((d.rec||{}).secPart)||[]).length>0}],title:tt};clearSearch();setTitle(tt);$('adv-card').classList.remove('hidden');$('adv-card').scrollIntoView({behavior:'smooth'});return}
   if(k==='adv'){toForm();hideCards();clearSearch();setTitle('بحث متقدم — كل بيانات الموظفين (من داخل وخارج المستشفى)');$('adv-card').classList.remove('hidden');$('adv-card').scrollIntoView({behavior:'smooth'});return}
   const t=k==='sec'?'بحث الانتداب والإعارة':'بحث النيابة والزمالة';
   openModal(`<h3>${t}</h3><p class="muted">اختر نوع الموظفين أولاً:</p><div class="choice"><button class="btn btn-primary" onclick="runScope('${k}',0)">من داخل المستشفى</button><button class="btn btn-secondary" onclick="runScope('${k}',1)">من خارج المستشفى</button></div><div class="form-actions"><button class="btn btn-secondary" onclick="closeModal()">إلغاء</button></div>`);
 }
+/* ---- بحث الدرجات العلمية (كارت مستقل) ---- */
+const DEGSCOPE=()=>[{t:'fn',client:1,k:'hasdeg',fn:d=>(((d.rec||{}).degrees)||[]).length>0}];
+function degFilters(){ER=$('dform');return DEGSCOPE().concat(buildFilters(readForm(DF)))}
+function runDegSearch(){const F=degFilters();runSearch(F,'بحث الدرجات العلمية — الموظفون الحاصلون على درجات علمية'+(F.length>1?' (حسب شروط البحث)':''))}
+function clearDeg(){ER=$('dform');$('dform').innerHTML=renderFields(DF,{});runDegSearch()}
 function runPartial(){
   const raw=($('pt-q').value||'').trim(),deep=$('pt-deep').checked,v=norm(raw),dg=raw.replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/\D/g,'');
   const onlyDig=/^[\d٠-٩\s]+$/.test(raw);
@@ -1445,19 +1485,20 @@ function runScope(k,ext){
   const sf=$('sform');ER=sf;sf.innerHTML=renderFields(SF,{body:ALLBODY});
   $('adv-card').classList.remove('hidden');runSearch(null,ttl);$('adv-card').scrollIntoView({behavior:'smooth'});
 }
-function openEditPage(){
-  PARTIAL=false;SCOPE=null;toForm();hideCards();clearSearch();
+const EDTXT=()=>EDITMODE==='evac'?'الإخلاء':'الاستلام';
+function openEditPage(mode){
+  PARTIAL=false;SCOPE=null;toForm();EDITMODE=mode||'rec';hideCards();clearSearch();$('edit-ttl').textContent=EDTXT()+' — ابحث عن الموظف ثم اضغط «عرض / تعديل»';
   const fill=(id,first,arr)=>{const e=$(id);if(!e.dataset.f){e.innerHTML=`<option value="">${first}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');e.dataset.f=1}};
   fill('ed-spec','الكل',specFor());fill('ed-status','الكل',allStatuses());
-  setTitle('استلام / إخلاء — ابحث عن الموظف ثم اضغط «عرض / تعديل» وحدّد استلام أو إخلاء');
+  setTitle(EDTXT()+' — ابحث عن الموظف ثم اضغط «عرض / تعديل»');
   $('edit-card').classList.remove('hidden');$('edit-card').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('ed-nid').focus(),200);
 }
 function runEdit(){
-  const v={nid:$('ed-nid').value.trim(),name:$('ed-name').value.trim(),specialty:$('ed-spec').value,empType:$('ed-type').value,status:$('ed-status').value};
+  const v={nid:$('ed-nid').value.trim(),name:$('ed-name').value.trim(),specialty:$('ed-spec').value,status:$('ed-status').value};
   if(!Object.values(v).some(x=>x)){toast('اكتب أو اختر شرط بحث واحد على الأقل',1);return}
-  runSearch(buildFilters(v),'استلام / إخلاء — نتائج البحث');
+  runSearch(buildFilters(v),EDTXT()+' — نتائج البحث');
 }
-function clearEdit(){['ed-nid','ed-name','ed-spec','ed-type','ed-status'].forEach(x=>$(x).value='');clearSearch();setTitle('استلام / إخلاء — ابحث عن الموظف ثم اضغط «عرض / تعديل» وحدّد استلام أو إخلاء')}
+function clearEdit(){['ed-nid','ed-name','ed-spec','ed-status'].forEach(x=>$(x).value='');clearSearch();setTitle(EDTXT()+' — ابحث عن الموظف ثم اضغط «عرض / تعديل»')}
 async function doEdit(){
   const q=($('edit-q').value||'').trim();if(!q)return;
   const n=q.replace(/\D/g,'');
@@ -1712,6 +1753,19 @@ function mpLiveStart(){
   },err=>{MPLIVE.unsub=null;const n=$('mp-note');if(n)n.innerHTML=`<span style="color:#C82333">تعذر التحديث التلقائي: ${esc(err.code==='permission-denied'?'لا توجد صلاحية':err.message)}</span>`});
 }
 function mpSchedule(){clearTimeout(MPLIVE.timer);MPLIVE.timer=setTimeout(mpRecalc,400)}
+/* مكان الموظف في بيان المديرية بعد الحفظ (رسالة توضيحية فقط) */
+const MP_BK={b:'أساسي',xp:'منتدب جزئي من الخارج إلى المستشفى',xt:'منتدب كلي من الخارج إلى المستشفى',con:'متعاقد',xpo:'منتدب من المستشفى للخارج',fel:'الزمالة'};
+const MP_RK={consultant:'استشاري',specialist:'أخصائي',assistant:'مساعد أخصائي',rq:'مقيم مؤهل',resident:'طبيب مقيم'};
+function mpWhere(d){
+  try{
+    if(g(d,'reviewed')!=='نعم')return ' — (يظهر في بيان المديرية بعد تسجيل المراجعة)';
+    const b=bucketOf(d);if(!b)return ' — خارج بيان المديرية حسب حالته الحالية';
+    const p=placeOf(d);if(p.un)return ' — لا يوجد له جدول في بيان المديرية';
+    let w=XL_LABEL[p.sheet]||p.sheet;
+    if(p.sheet==='اطباء'){const nm=SPEC_RX.find(([n])=>norm(n)===p.row);w+=' ← '+(p.row.startsWith('x:')?p.row.slice(2):(nm?nm[0]:p.row))+' ← '+(MP_RK[p.cat.split(':')[1]]||'')}
+    return ' — بيان المديرية: '+w+' ('+(MP_BK[b]||'')+')';
+  }catch(e){return ''}
+}
 function mpRecalc(){
   const A=newAgg();MPLIVE.docs.forEach(d=>addDoc(A,d));
   MP=packAgg(A);MP.updated=new Date().toLocaleTimeString('ar-EG')+' — تحديث تلقائي';MP.lists=1;MPD=null;MPL={l:A.l,nm:A.nm};
