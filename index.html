@@ -750,7 +750,13 @@ function sxSatisfied(info){if(!CUR||!info)return false;const a=recs(info.k);retu
 function sxActive(){return SX_KINDS(evOf()||val('status'))}
 function drawSx(hid){const host=$(hid||'sx');if(!host)return;const st=evOf()||val('status'),infos=SX_KINDS(st);
   const key=st+'|'+SXN+'|'+(val('empType')||'');if(host.dataset.key===key)return;host.dataset.key=key;
-  host.innerHTML=infos.map(info=>`<div class="sec-title">بيانات ${info.n} لحالة «${esc(st)}» (اختياري)</div>`+renderFields(sxView(info.k,host.id==='rv-sx'),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
+  host.innerHTML=infos.map(info=>`<div class="sec-title">بيانات ${info.n} لحالة «${esc(st)}» (اختياري)</div>`+renderFields(sxView(info.k,host.id==='rv-sx'),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})+sxSaved(info,host.id==='rv-sx')).join('');}
+function sxSaved(info,rv){const d=rv?RV:CUR,a=((d&&d.rec&&d.rec[info.k])||[]).filter(r=>!info.type||r.type===info.type);if(!a.length)return '';
+  const P=SX_PRE[info.k],fs=sxFields(info.k).filter(f=>f.k&&f.k.slice(P.length)!=='type');
+  return `<div class="sec-title" style="color:#065F46">البيانات المسجلة — ${info.n} (${a.length})</div>`+a.map(r=>{
+    const parts=fs.map(f=>{const v=r[f.k.slice(P.length)];return v?`<span><b>${esc(String(f.l).replace(/\s*\(اختياري\)/,''))}:</b> ${esc(String(v))}</span>`:''}).filter(Boolean);
+    if(r.period&&!fs.some(f=>f.k.slice(P.length)==='period'))parts.push(`<span><b>المدة:</b> ${esc(String(r.period))}</span>`);
+    return `<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;display:flex;flex-wrap:wrap;gap:6px 18px">${parts.join('')}</div>`}).join('')}
 function sxCheck(infos){for(const info of (infos||[])){if(sxEmpty(info))continue;const fs=sxView(info.k,ER&&ER.id==='rv-form');if(!checkReq(fs))return false;
   const P=SX_PRE[info.k],fr=val(P+'from'),to=val(P+'to');
   if(fr&&to&&pD(to)<pD(fr)){F(P+'to').classList.add('Error');toast('يجب أن يكون تاريخ النهاية أكبر من تاريخ البداية',1);return false}
@@ -1520,8 +1526,7 @@ function bucketOf(d){
   if(OUT_ST.includes(st))return null;
   /* استلام (مراجعة البيانات) */
   if(st===ST_FELPART)return 'nypx';          /* استلام نيابة + انتداب جزئي للخارج: عمود مستقل */
-  const part=st===ST_PART||(/^منتدب/.test(st)&&(((d.rec||{}).secPart)||[]).length>0);
-  if(part)return 'xp';                       /* منتدب جزئي من الخارج */
+  if(st===ST_PART)return 'xp';                       /* منتدب جزئي من الخارج */
   if(/^منتدب/.test(st))return 'xt';          /* منتدب كلي (استلام) */
   if(st==='نيابة')return 'nyb';              /* نيابة: عمود مستقل قبل «كلي» */
   if(st==='زمالة')return 'fel';
