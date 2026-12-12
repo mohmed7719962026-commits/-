@@ -743,20 +743,21 @@ const SX_SKIP=['period','cut','cutNo','cutDt','cutFrom','cutTo'];
 function sxFields(kind){const P=SX_PRE[kind];return SX_MK[kind](P).filter(f=>f.t==='sec'||(f.k&&!SX_SKIP.includes(f.k.slice(P.length)))).map(f=>{const c=Object.assign({},f);delete c.show;return c})}
 const SX_ALL=['leaves','fellow','secTotal','secPart'].flatMap(sxFields);
 /* فى شاشة مراجعة البيانات: تواريخ الإجازة / النيابة / الزمالة / الانتداب اختيارية */
-const sxView=(kind,rv)=>sxFields(kind).map(f=>rv&&f.t==='date'?Object.assign({},f,{req:0,l:f.l+' (اختياري)'}):f);
+const sxView=(kind,rv)=>sxFields(kind).map(f=>f.k?Object.assign({},f,{req:0}):f);
+const sxEmpty=info=>{const P=SX_PRE[info.k];return !sxFields(info.k).filter(f=>f.k&&f.k!==P+'type').some(f=>val(f.k))};
 const recs=(k)=>((CUR&&CUR.rec&&CUR.rec[k])||[]);
 function sxSatisfied(info){if(!CUR||!info)return false;const a=recs(info.k);return info.type?a.some(r=>r.type===info.type):a.length>0}
-function sxActive(){return SX_KINDS(evOf()||val('status')).filter(i=>!sxSatisfied(i))}
+function sxActive(){return SX_KINDS(evOf()||val('status'))}
 function drawSx(hid){const host=$(hid||'sx');if(!host)return;const st=evOf()||val('status'),infos=SX_KINDS(st);
-  const key=st+'|'+infos.map(i=>sxSatisfied(i)?1:0).join('')+'|'+(val('empType')||'');if(host.dataset.key===key)return;host.dataset.key=key;
-  host.innerHTML=infos.map(info=>sxSatisfied(info)?`<div class="alert" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46">✓ تم تسجيل بيانات ${info.n} لهذا الموظف مسبقاً</div>`
-    :`<div class="sec-title" style="color:#B91C1C">بيانات ${info.n} مطلوبة لحالة «${esc(st)}» — لا يتم الحفظ بدونها</div>`+renderFields(sxView(info.k,host.id==='rv-sx'),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
-function sxCheck(infos){for(const info of (infos||[])){const fs=sxView(info.k,ER&&ER.id==='rv-form');if(!checkReq(fs))return false;
+  const key=st+'|'+SXN+'|'+(val('empType')||'');if(host.dataset.key===key)return;host.dataset.key=key;
+  host.innerHTML=infos.map(info=>`<div class="sec-title">بيانات ${info.n} لحالة «${esc(st)}» (اختياري)</div>`+renderFields(sxView(info.k,host.id==='rv-sx'),info.type?{[SX_PRE[info.k]+'type']:info.type}:{})).join('');}
+function sxCheck(infos){for(const info of (infos||[])){if(sxEmpty(info))continue;const fs=sxView(info.k,ER&&ER.id==='rv-form');if(!checkReq(fs))return false;
   const P=SX_PRE[info.k],fr=val(P+'from'),to=val(P+'to');
   if(fr&&to&&pD(to)<pD(fr)){F(P+'to').classList.add('Error');toast('يجب أن يكون تاريخ النهاية أكبر من تاريخ البداية',1);return false}
   if(info.type&&val(P+'type')!==info.type){toast('نوع السجل يجب أن يكون «'+info.type+'» ليتوافق مع حالة الموظف',1);return false}}return true}
-function sxCommit(infos,doc){if(!infos||!infos.length)return;doc.rec=Object.assign({},doc.rec||{});
-  infos.forEach(info=>{const P=SX_PRE[info.k],o={};
+let SXN=0;
+function sxCommit(infos,doc){SXN++;if(!infos||!infos.length)return;doc.rec=Object.assign({},doc.rec||{});
+  infos.forEach(info=>{if(sxEmpty(info))return;const P=SX_PRE[info.k],o={};
     sxFields(info.k).filter(f=>f.k).forEach(f=>{o[f.k.slice(P.length)]=val(f.k)});const dd=daysBetween(o.from,o.to);o.period=dd?dd+' يوم':'';
     doc.rec[info.k]=(doc.rec[info.k]||[]).slice();doc.rec[info.k].push(o)})}
 /* سؤال تأكيد: نيابة ⇄ انتداب جزئى */
