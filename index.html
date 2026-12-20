@@ -1650,6 +1650,7 @@ function expandOther(D){
   if(!tpl.dataset.orig)tpl.dataset.orig=bcell.textContent;
   const names=D?[...new Set(Object.keys(D.c).filter(k=>k.startsWith('x:')).map(k=>k.split('|')[0].slice(2)))].sort((a,b)=>a.localeCompare(b,'ar')):[];
   bcell.textContent=names.length?names[0]:tpl.dataset.orig;
+  tpl.style.display=names.length?'':'none';   /* لا يظهر صف «تخصصات أخرى» إلا لو فيه تخصص فعلي باسمه */
   if(names.length)bcell.dataset.key='x:'+names[0];else delete bcell.dataset.key;
   let prev=tpl;
   names.slice(1).forEach((nm,i)=>{
